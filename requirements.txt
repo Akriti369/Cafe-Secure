@@ -15,12 +15,12 @@ whitenoise==6.9.0
 
 # Payment Integration
 razorpay==1.4.2
-setuptools==75.8.2
+setuptools==84.2.1
 
 # MFA, JWT & Encryption at Rest
 pyotp==2.9.0
-PyJWT[crypto]==2.10.1
-cryptography==44.0.2
+PyJWT[crypto]==2.15.1
+cryptography==51.0.1
 
 # HTTP Client (Turnstile & Razorpay API)
-requests==2.32.3
+requests==2.34.2
