@@ -177,8 +177,11 @@ TAX_RATE_PERCENT = 5
 
 REDIS_URL = os.environ.get("REDIS_URL", "")
 
-LOGS_DIR = Path("/tmp/logs") if os.environ.get("VERCEL") else (BASE_DIR / "logs")
-LOGS_DIR.mkdir(parents=True, exist_ok=True)
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+if not IS_VERCEL:
+    LOGS_DIR = BASE_DIR / "logs"
+    LOGS_DIR.mkdir(exist_ok=True)
 
 LOGGING = {
     "version": 1,
@@ -193,13 +196,19 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "formatter": "structured",
         },
-        "security_file": {
-            "class": "logging.handlers.RotatingFileHandler",
-            "filename": str(LOGS_DIR / "security.log"),
-            "maxBytes": 5 * 1024 * 1024,
-            "backupCount": 5,
-            "formatter": "structured",
-        },
+        **(
+            {}
+            if IS_VERCEL
+            else {
+                "security_file": {
+                    "class": "logging.handlers.RotatingFileHandler",
+                    "filename": str(LOGS_DIR / "security.log"),
+                    "maxBytes": 5 * 1024 * 1024,
+                    "backupCount": 5,
+                    "formatter": "structured",
+                },
+            }
+        ),
     },
     "loggers": {
         "django": {
@@ -207,7 +216,7 @@ LOGGING = {
             "level": "WARNING",
         },
         "coffee.security": {
-            "handlers": ["console", "security_file"],
+            "handlers": ["console"] if IS_VERCEL else ["console", "security_file"],
             "level": "INFO",
             "propagate": False,
         },
