@@ -32,7 +32,7 @@ DATABASES = {
         "PASSWORD": _db_url.password,
         "HOST": _db_url.hostname,
         "PORT": _db_url.port or 5432,
-        "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") else 60,
         "OPTIONS": {
             "connect_timeout": 5,
             "sslmode": os.environ.get("DB_SSLMODE", "prefer"),
@@ -57,7 +57,11 @@ TURNSTILE_ENABLED = env_bool("TURNSTILE_ENABLED", True)  # noqa: F405
 if not TURNSTILE_ENABLED or not os.environ.get("TURNSTILE_SECRET_KEY"):
     raise ValueError("Cloudflare Turnstile must be enabled and configured in production.")
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+if os.environ.get("VERCEL") and not (STATIC_ROOT / "staticfiles.json").exists():  # noqa: F405
+    WHITENOISE_USE_FINDERS = True
+    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+else:
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Trusted proxy SSL header
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

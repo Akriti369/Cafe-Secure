@@ -177,8 +177,8 @@ TAX_RATE_PERCENT = 5
 
 REDIS_URL = os.environ.get("REDIS_URL", "")
 
-LOGS_DIR = BASE_DIR / "logs"
-LOGS_DIR.mkdir(exist_ok=True)
+LOGS_DIR = Path("/tmp/logs") if os.environ.get("VERCEL") else (BASE_DIR / "logs")
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
 LOGGING = {
     "version": 1,
