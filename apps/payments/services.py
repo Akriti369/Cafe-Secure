@@ -34,7 +34,14 @@ def get_razorpay_client():
 
 
 def create_razorpay_order(order: Order) -> Payment:
-    """Create a Razorpay order using server-computed integer paise, protected by circuit breaker & backoff."""
+    """Create or safely reuse a Razorpay order using server-computed integer paise."""
+    existing = Payment.objects.filter(order=order).first()
+    if existing is not None:
+        if existing.status == Payment.Status.CAPTURED:
+            raise PaymentVerificationError("Payment has already been captured for this order.")
+        if existing.status in (Payment.Status.CREATED, Payment.Status.AUTHORIZED) and existing.amount_paise == order.total_paise:
+            return existing
+
     client = get_razorpay_client()
     try:
         rp_order = razorpay_circuit.call(
@@ -53,13 +60,23 @@ def create_razorpay_order(order: Order) -> Payment:
         )
     except (CircuitOpenError, Exception) as exc:
         raise PaymentConfigError(f"Razorpay order creation failed: {exc}") from exc
-    return Payment.objects.create(
-        order=order,
-        razorpay_order_id=rp_order["id"],
-        amount_paise=order.total_paise,
-        currency="INR",
-        status=Payment.Status.CREATED,
-    )
+
+    try:
+        with transaction.atomic():
+            return Payment.objects.create(
+                order=order,
+                razorpay_order_id=rp_order["id"],
+                amount_paise=order.total_paise,
+                currency="INR",
+                status=Payment.Status.CREATED,
+            )
+    except IntegrityError:
+        concurrent = Payment.objects.filter(order=order).first()
+        if concurrent is not None:
+            if concurrent.status == Payment.Status.CAPTURED:
+                raise PaymentVerificationError("Payment has already been captured for this order.")
+            return concurrent
+        raise PaymentConfigError("Unable to initialize payment record.")
 
 
 def verify_payment_signature(razorpay_order_id: str, razorpay_payment_id: str, razorpay_signature: str) -> bool:

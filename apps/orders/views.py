@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.cart.services import clear_cart, get_cart_summary
-from apps.payments.services import PaymentConfigError, create_razorpay_order
+from apps.payments.services import PaymentConfigError, PaymentVerificationError, create_razorpay_order
 from apps.security.models import SecurityEvent
 from apps.security.services import (
     RateLimitBackendError,
@@ -28,20 +28,79 @@ from .forms import CheckoutForm
 from .models import Order, OrderItem
 
 CHECKOUT_IDEM_SESSION_KEY = "checkout_idem_key_v1"
+CHECKOUT_ORDERS_SESSION_KEY = "checkout_orders_v1"
 
 
 def _generate_order_code() -> str:
     return f"KFI-{timezone.now():%Y%m%d}-{secrets.token_hex(3).upper()}"
 
 
+def _store_session_order(request, idem_key: str, order: Order, raw_token: str) -> None:
+    orders_map = dict(request.session.get(CHECKOUT_ORDERS_SESSION_KEY, {}))
+    orders_map[idem_key] = {"order_id": order.id, "tracking_token": raw_token}
+    if len(orders_map) > 10:
+        oldest_key = next(iter(orders_map))
+        orders_map.pop(oldest_key, None)
+    request.session[CHECKOUT_ORDERS_SESSION_KEY] = orders_map
+    request.session.modified = True
+
+
+def _is_consistent_order(existing: Order, cleaned_data: dict) -> bool:
+    return (
+        existing.customer_name == cleaned_data["customer_name"].strip()
+        and existing.customer_contact == cleaned_data["customer_contact"].strip()
+        and existing.order_type == cleaned_data["order_type"]
+        and existing.payment_method == cleaned_data["payment_method"]
+    )
+
+
+def _resume_session_order(request, existing: Order, raw_token: str):
+    if existing.payment_method == Order.PaymentMethod.PAY_AT_CAFE or existing.has_captured_payment():
+        if raw_token:
+            return redirect("orders:track", token=raw_token)
+        messages.info(request, "This order has already been submitted.")
+        return redirect("menu:list")
+
+    if existing.status != Order.Status.PENDING_PAYMENT:
+        if raw_token:
+            return redirect("orders:track", token=raw_token)
+        messages.info(request, "This order has already been processed.")
+        return redirect("menu:list")
+
+    try:
+        payment = create_razorpay_order(existing)
+    except PaymentConfigError as exc:
+        log_security_event(
+            "razorpay_config_error",
+            severity=SecurityEvent.Severity.HIGH,
+            request=request,
+            details={"order_code": existing.order_code, "err": str(exc)},
+        )
+        messages.error(request, "Online payment is temporarily unavailable. Please try again or pay at the café.")
+        return redirect("orders:track", token=raw_token) if raw_token else redirect("menu:list")
+    except PaymentVerificationError:
+        return redirect("orders:track", token=raw_token) if raw_token else redirect("menu:list")
+
+    return render(
+        request,
+        "payments/razorpay_checkout.html",
+        {
+            "order": existing,
+            "payment": payment,
+            "razorpay_key_id": settings.RAZORPAY_KEY_ID,
+            "tracking_token": raw_token,
+        },
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def checkout_view(request):
     cart = get_cart_summary(request)
-    if not cart["lines"]:
-        messages.info(request, "Your shopping bag is empty.")
-        return redirect("menu:list")
 
     if request.method == "GET":
+        if not cart["lines"]:
+            messages.info(request, "Your shopping bag is empty.")
+            return redirect("menu:list")
         idem_key = secrets.token_hex(16)
         request.session[CHECKOUT_IDEM_SESSION_KEY] = idem_key
         form = CheckoutForm(
@@ -71,16 +130,39 @@ def checkout_view(request):
 
     form = CheckoutForm(request.POST)
     if not form.is_valid():
+        if not cart["lines"]:
+            messages.info(request, "Your shopping bag is empty.")
+            return redirect("menu:list")
         return render(request, "orders/checkout.html", {"form": form, "cart": cart}, status=400)
 
-    # Enforce server-issued session-scoped idempotency key
     submitted_idem = (form.cleaned_data.get("idempotency_key") or "").strip()[:64]
     session_idem = request.session.get(CHECKOUT_IDEM_SESSION_KEY, "")
+    session_orders = request.session.get(CHECKOUT_ORDERS_SESSION_KEY, {})
+
+    # Safe idempotent retry only when current session owns the idempotency key and request matches
+    if submitted_idem and submitted_idem in session_orders:
+        entry = session_orders[submitted_idem]
+        existing = Order.objects.filter(pk=entry.get("order_id"), idempotency_key=submitted_idem).first()
+        if existing and _is_consistent_order(existing, form.cleaned_data):
+            return _resume_session_order(request, existing, entry.get("tracking_token", ""))
+        log_security_event(
+            "checkout_idempotency_mismatch",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+        )
+        messages.error(request, "Checkout session mismatch. Please review your bag and try again.")
+        return redirect("orders:checkout")
+
+    if not cart["lines"]:
+        messages.info(request, "Your shopping bag is empty.")
+        return redirect("menu:list")
+
     if not submitted_idem or not session_idem or not secrets.compare_digest(submitted_idem, session_idem):
-        existing = Order.objects.filter(idempotency_key=submitted_idem).first() if submitted_idem else None
-        if existing:
-            messages.info(request, "This order has already been submitted.")
-            return redirect("menu:list")
+        log_security_event(
+            "checkout_idempotency_unauthorized",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+        )
         messages.error(request, "Checkout session expired. Please review your bag and try again.")
         return redirect("orders:checkout")
 
@@ -145,40 +227,28 @@ def checkout_view(request):
                 )
     except RateLimitBackendError:
         return HttpResponse("Security rate-limiting service unavailable.", status=503)
-    except (ValueError, IntegrityError) as exc:
-        messages.error(request, f"Could not complete order: {exc}")
+    except IntegrityError:
+        # Handle concurrent double-submit cleanly without exposing raw DB constraint details
+        log_security_event(
+            "checkout_idempotency_conflict",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+        )
+        existing = Order.objects.filter(idempotency_key=submitted_idem).first()
+        if existing and secrets.compare_digest(submitted_idem, session_idem) and _is_consistent_order(existing, form.cleaned_data):
+            return _resume_session_order(request, existing, "")
+        messages.error(request, "We could not process your order right now. Please review your bag and try again.")
+        return render(request, "orders/checkout.html", {"form": form, "cart": cart}, status=409)
+    except ValueError as exc:
+        messages.error(request, str(exc))
         return render(request, "orders/checkout.html", {"form": form, "cart": cart}, status=400)
 
-    # Consume session idempotency key and clear cart
+    # Record session ownership, consume active idempotency key, and clear cart
+    _store_session_order(request, submitted_idem, order, raw_token)
     request.session.pop(CHECKOUT_IDEM_SESSION_KEY, None)
     clear_cart(request)
 
-    if order.payment_method == Order.PaymentMethod.PAY_AT_CAFE:
-        return redirect("orders:track", token=raw_token)
-
-    # External Razorpay API call happens OUTSIDE database transaction locks
-    try:
-        payment = create_razorpay_order(order)
-    except PaymentConfigError as exc:
-        log_security_event(
-            "razorpay_config_error",
-            severity=SecurityEvent.Severity.HIGH,
-            request=request,
-            details={"err": str(exc)},
-        )
-        messages.error(request, "Online payment is temporarily unavailable. Please choose Pay at Café.")
-        return redirect("orders:track", token=raw_token)
-
-    return render(
-        request,
-        "payments/razorpay_checkout.html",
-        {
-            "order": order,
-            "payment": payment,
-            "razorpay_key_id": settings.RAZORPAY_KEY_ID,
-            "tracking_token": raw_token,
-        },
-    )
+    return _resume_session_order(request, order, raw_token)
 
 
 @require_GET

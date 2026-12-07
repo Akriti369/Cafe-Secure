@@ -7,7 +7,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from apps.security.models import SecurityEvent
-from apps.security.services import check_rate_limit, get_client_ip, log_security_event
+from apps.security.services import RateLimitBackendError, check_rate_limit, get_client_ip, log_security_event
 
 from .services import (
     PaymentConfigError,
@@ -23,7 +23,10 @@ from .services import (
 def payment_verify_view(request):
     """Verify Razorpay checkout callback signature AND gateway capture state before confirming order."""
     client_ip = get_client_ip(request)
-    allowed, _ = check_rate_limit("payment_verify", client_ip or "anon", limit=20, window_seconds=300)
+    try:
+        allowed, _ = check_rate_limit("payment_verify", client_ip or "anon", limit=20, window_seconds=300)
+    except RateLimitBackendError:
+        return JsonResponse({"error": "Rate-limiting service unavailable."}, status=503)
     if not allowed:
         return JsonResponse({"error": "Rate limit exceeded."}, status=429)
 

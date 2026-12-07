@@ -56,16 +56,22 @@ def _is_trusted_proxy(remote_addr: str) -> bool:
 
 
 def get_client_ip(request) -> str:
-    """Only trust CF-Connecting-IP when REMOTE_ADDR is in TRUSTED_PROXY_IPS."""
+    """Only trust proxy headers (Cloudflare / Vercel) when REMOTE_ADDR is in TRUSTED_PROXY_IPS."""
     remote_addr = (request.META.get("REMOTE_ADDR") or "").strip()[:45]
     if _is_trusted_proxy(remote_addr):
-        cf_ip = (request.META.get("HTTP_CF_CONNECTING_IP") or "").strip()
-        if cf_ip:
-            try:
-                ipaddress.ip_address(cf_ip)
-                return cf_ip[:45]
-            except ValueError:
-                pass
+        header_candidates = [request.META.get("HTTP_CF_CONNECTING_IP")]
+        if getattr(settings, "IS_VERCEL", False):
+            vercel_xff = request.META.get("HTTP_X_VERCEL_FORWARDED_FOR") or ""
+            header_candidates.append(vercel_xff.split(",")[0] if vercel_xff else "")
+            header_candidates.append(request.META.get("HTTP_X_REAL_IP"))
+        for candidate in header_candidates:
+            ip_str = (candidate or "").strip()
+            if ip_str:
+                try:
+                    ipaddress.ip_address(ip_str)
+                    return ip_str[:45]
+                except ValueError:
+                    continue
     return remote_addr
 
 

@@ -343,3 +343,122 @@ def test_circuit_breaker_opens_and_retries_with_backoff():
 
     assert retry_with_backoff(flaky, retries=2, base_delay=0.01) == "ok"
     assert attempts["count"] == 2
+
+
+@pytest.mark.django_db
+def test_repeated_checkout_and_payment_recovery_prevent_duplicates(client, seeded_cafe):
+    espresso = MenuItem.objects.get(slug="espresso")
+    client.post(reverse("cart:add"), {"item_id": espresso.id, "quantity": 1})
+
+    get_resp = client.get(reverse("orders:checkout"))
+    assert get_resp.status_code == 200
+    idem_key = client.session["checkout_idem_key_v1"]
+
+    payload = {
+        "idempotency_key": idem_key,
+        "customer_name": "Test Guest",
+        "customer_contact": "9876543210",
+        "order_type": Order.OrderType.PICKUP,
+        "payment_method": Order.PaymentMethod.ONLINE,
+    }
+
+    # First attempt: Razorpay order creation fails transiently -> safe recovery redirect without 500
+    with patch("apps.orders.views.create_razorpay_order", side_effect= __import__("apps.payments.services", fromlist=["PaymentConfigError"]).PaymentConfigError("gateway timeout")):
+        resp1 = client.post(reverse("orders:checkout"), payload)
+    assert resp1.status_code == 302
+    assert Order.objects.filter(idempotency_key=idem_key).count() == 1
+
+    # Second attempt (same session, same idempotency_key): safely recovers existing order & creates single Payment
+    with patch("apps.payments.services.get_razorpay_client") as mock_rp:
+        mock_rp.return_value.order.create.return_value = {"id": "order_rp_recover_1"}
+        resp2 = client.post(reverse("orders:checkout"), payload)
+        assert resp2.status_code == 200
+        assert Order.objects.filter(idempotency_key=idem_key).count() == 1
+        assert Payment.objects.filter(order__idempotency_key=idem_key).count() == 1
+
+        # Third submission (double click): reuses existing Payment without calling Razorpay order.create again
+        resp3 = client.post(reverse("orders:checkout"), payload)
+        assert resp3.status_code == 200
+        assert mock_rp.return_value.order.create.call_count == 1
+        assert Order.objects.filter(idempotency_key=idem_key).count() == 1
+
+
+@pytest.mark.django_db
+def test_checkout_session_isolation_and_no_db_info_disclosure(client, seeded_cafe):
+    from django.db import IntegrityError
+    from django.test import Client
+
+    espresso = MenuItem.objects.get(slug="espresso")
+    client.post(reverse("cart:add"), {"item_id": espresso.id, "quantity": 1})
+    client.get(reverse("orders:checkout"))
+    victim_idem = client.session["checkout_idem_key_v1"]
+
+    with patch("apps.payments.services.get_razorpay_client") as mock_rp:
+        mock_rp.return_value.order.create.return_value = {"id": "order_rp_victim_1"}
+        resp = client.post(
+            reverse("orders:checkout"),
+            {
+                "idempotency_key": victim_idem,
+                "customer_name": "Victim Guest",
+                "customer_contact": "9876543210",
+                "order_type": Order.OrderType.PICKUP,
+                "payment_method": Order.PaymentMethod.ONLINE,
+            },
+        )
+    assert resp.status_code == 200
+
+    # Another session attempting to reuse victim's idempotency_key must be rejected
+    attacker = Client()
+    attacker.post(reverse("cart:add"), {"item_id": espresso.id, "quantity": 1})
+    attacker.get(reverse("orders:checkout"))
+    hijack_resp = attacker.post(
+        reverse("orders:checkout"),
+        {
+            "idempotency_key": victim_idem,
+            "customer_name": "Victim Guest",
+            "customer_contact": "9876543210",
+            "order_type": Order.OrderType.PICKUP,
+            "payment_method": Order.PaymentMethod.ONLINE,
+        },
+        follow=True,
+    )
+    body = hijack_resp.content.decode("utf-8")
+    assert "orders_order_idempotency_key_key" not in body
+    assert "duplicate key" not in body.lower()
+    assert victim_idem not in body
+    assert "order_rp_victim_1" not in body
+
+    # Simulated concurrent IntegrityError must never expose raw PostgreSQL exception details
+    attacker.post(reverse("cart:add"), {"item_id": espresso.id, "quantity": 1})
+    attacker.get(reverse("orders:checkout"))
+    attacker_idem = attacker.session["checkout_idem_key_v1"]
+    with patch(
+        "apps.orders.views.Order.objects.create",
+        side_effect=IntegrityError(f'duplicate key value violates unique constraint "orders_order_idempotency_key_key" Key (idempotency_key)=({attacker_idem})'),
+    ):
+        race_resp = attacker.post(
+            reverse("orders:checkout"),
+            {
+                "idempotency_key": attacker_idem,
+                "customer_name": "Attacker Guest",
+                "customer_contact": "9876543210",
+                "order_type": Order.OrderType.PICKUP,
+                "payment_method": Order.PaymentMethod.ONLINE,
+            },
+        )
+    assert race_resp.status_code == 409
+    race_body = race_resp.content.decode("utf-8")
+    assert "orders_order_idempotency_key_key" not in race_body
+    assert "duplicate key" not in race_body.lower()
+
+
+@pytest.mark.django_db
+def test_payment_verify_handles_rate_limit_backend_error_and_vercel_ip(client, seeded_cafe):
+    with patch("apps.payments.views.check_rate_limit", side_effect=RateLimitBackendError("down")):
+        resp = client.post(reverse("payments:verify"), {})
+        assert resp.status_code == 503
+
+    rf = RequestFactory()
+    with override_settings(IS_VERCEL=True, TRUSTED_PROXY_IPS=["127.0.0.1"]):
+        req = rf.get("/", REMOTE_ADDR="127.0.0.1", HTTP_X_VERCEL_FORWARDED_FOR="203.0.113.55, 10.0.0.1")
+        assert get_client_ip(req) == "203.0.113.55"
