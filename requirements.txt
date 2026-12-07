@@ -14,7 +14,7 @@ gunicorn==23.0.0
 whitenoise==6.9.0
 
 # Payment Integration
-razorpay==1.4.2
+razorpay==2.0.1
 setuptools==84.2.1
 
 # MFA, JWT & Encryption at Rest
