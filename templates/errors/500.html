@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Server Error — {{ CAFE.name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><h1>500 — Temporary Error</h1><p>Something went wrong on our side. Please try again shortly.</p><a href="{% url 'core:home' %}" class="btn btn-primary">Return Home</a></div></section>
+{% endblock %}

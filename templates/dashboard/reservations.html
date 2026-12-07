@@ -1,0 +1,39 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Table Reservations</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Code</th><th>Date &amp; Time</th><th>Guests</th><th>Table</th><th>Guest Name</th><th>Status</th><th>Update</th></tr>
+  </thead>
+  <tbody>
+    {% for r in reservations %}
+    <tr>
+      <td><strong>{{ r.reservation_code }}</strong></td>
+      <td>{{ r.reservation_date }} {{ r.time_slot|time:"h:i A" }}</td>
+      <td>{{ r.guest_count }}</td>
+      <td>{{ r.table.table_number }}</td>
+      <td>{{ r.customer_name }}</td>
+      <td>{{ r.get_status_display }}</td>
+      <td>
+        {% if request.user.role != "AUDITOR" %}
+        <form method="post" action="{% url 'dashboard:reservation_status' r.reservation_code %}" style="display:flex;gap:6px;">
+          {% csrf_token %}
+          <select name="status" class="form-input" style="padding:4px 8px;">
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Set</button>
+        </form>
+        {% else %}
+        <span>Read-only</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No reservations found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

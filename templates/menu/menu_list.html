@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Menu — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="hero-subpage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+      <div>
+        <span class="handwritten-note">✦ vintage café menu · prices in INR</span>
+        <h1 class="editorial-title" style="font-size:clamp(2.3rem, 4.5vw, 3.4rem);margin:6px 0 10px;">
+          Good things are on the menu.
+        </h1>
+        <p style="color:var(--chocolate);margin:0;">Demonstration menu pricing — customize drinks or add bites to your bag.</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <img src="{% static 'images/illustrations/pizza-slice.svg' %}" width="54" height="54" alt="" aria-hidden="true">
+        <img src="{% static 'images/illustrations/burger.svg' %}" width="60" height="50" alt="" aria-hidden="true">
+        <img src="{% static 'images/illustrations/diet-coke-can.svg' %}" width="38" height="58" alt="" aria-hidden="true">
+        <a href="{% url 'menu:find_your_drink' %}" class="btn btn-secondary">Find Your Drink</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+    {% if specials %}
+    <div style="margin-bottom:44px;">
+      <p class="eyebrow-plain" style="margin-bottom:12px;">Today's Specials &amp; Bestsellers</p>
+      <div class="featured-strip">
+        {% for sp in specials %}
+        <article class="cafe-card featured-item">
+          <div class="cafe-card-media">
+            {% if sp.category.slug == "hot-coffee" %}
+            <img src="{% static 'images/real-hot-coffee.jpg' %}" alt="{{ sp.name }}" loading="lazy">
+            {% elif sp.category.slug == "cold-coffee" %}
+            <img src="{% static 'images/real-iced-latte.jpg' %}" alt="{{ sp.name }}" loading="lazy">
+            {% else %}
+            <img src="{% static sp.image_path %}" alt="{{ sp.name }}" loading="lazy">
+            {% endif %}
+          </div>
+          <div class="cafe-card-body">
+            <div>
+              <span class="eyebrow-plain">{{ sp.category.name }}</span>
+              <div class="menu-entry-header" style="margin:4px 0 10px;">
+                <h2 class="editorial-title" style="font-size:1.3rem;">{{ sp.name }}</h2>
+                <strong class="menu-entry-price">₹{{ sp.price_rupees|floatformat:0 }}</strong>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a href="{% url 'menu:detail' sp.slug %}" class="btn btn-outline btn-sm" style="flex:1;">Customize</a>
+              <form method="post" action="{% url 'cart:add' %}" data-ajax-cart style="flex:1;">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ sp.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Bag</button>
+              </form>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="get" action="{% url 'menu:list' %}" class="menu-filters" aria-label="Menu Filters">
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="Search espresso, Diet Coke, pizza, tiramisu..." class="form-input" style="flex:2;min-width:200px;" aria-label="Search menu">
+      <select name="diet" class="form-input" style="flex:1;min-width:140px;" aria-label="Dietary preference">
+        <option value="">All Dietary</option>
+        <option value="veg" {% if filters.diet == "veg" %}selected{% endif %}>Vegetarian</option>
+        <option value="vegan" {% if filters.diet == "vegan" %}selected{% endif %}>Vegan</option>
+        <option value="gf" {% if filters.diet == "gf" %}selected{% endif %}>Gluten-Free</option>
+      </select>
+      <input type="number" name="max_price" value="{{ filters.max_price }}" placeholder="Max ₹" min="40" max="5000" class="form-input" style="width:120px;" aria-label="Max price in INR">
+      {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{% url 'menu:list' %}" class="btn btn-outline btn-sm">Reset</a>
+    </form>
+
+    <nav class="category-scroll-nav" aria-label="Menu Categories">
+      <a href="{% url 'menu:list' %}" class="pill {% if not filters.category %}active{% endif %}">All Items</a>
+      {% for cat in categories %}
+      <a href="?category={{ cat.slug }}" class="pill {% if filters.category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="menu-editorial-grid">
+      {% for item in items %}
+      <article class="cafe-card">
+        <div class="cafe-card-media">
+          {% if item.category.slug == "hot-coffee" %}
+          <img src="{% static 'images/real-hot-coffee.jpg' %}" alt="{{ item.name }}" loading="lazy">
+          {% elif item.category.slug == "cold-coffee" %}
+          <img src="{% static 'images/real-iced-latte.jpg' %}" alt="{{ item.name }}" loading="lazy">
+          {% else %}
+          <img src="{% static item.image_path %}" alt="{{ item.name }}" loading="lazy">
+          {% endif %}
+        </div>
+        <div class="cafe-card-body">
+          <div>
+            <div class="menu-entry-header">
+              <h2 class="editorial-title" style="font-size:1.38rem;">{{ item.name }}</h2>
+              <span class="menu-entry-price">₹{{ item.price_rupees|floatformat:0 }}</span>
+            </div>
+            <p class="eyebrow-plain" style="margin:4px 0 8px;">{{ item.category.name }}</p>
+            <p style="font-size:0.89rem;color:var(--chocolate);margin:0 0 12px;">{{ item.description }}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+              {% if item.is_vegetarian %}<span class="diet-tag diet-tag-veg">Veg</span>{% endif %}
+              {% if item.is_vegan %}<span class="diet-tag">Vegan</span>{% endif %}
+              {% if item.is_gluten_free %}<span class="diet-tag">GF</span>{% endif %}
+              {% if not item.is_available %}<span class="diet-tag" style="background:#FDECEC;color:#9B2C2C;">Sold Out</span>{% endif %}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;">
+            <a href="{% url 'menu:detail' item.slug %}" class="btn btn-outline btn-sm" style="flex:1;">Details</a>
+            {% if item.is_available %}
+            <form method="post" action="{% url 'cart:add' %}" data-ajax-cart style="flex:1;">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Bag</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <p>No menu items match your filters.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

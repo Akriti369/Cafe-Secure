@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Reservation {{ reservation.reservation_code }} — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:680px;">
+    <div class="form-card">
+      <span class="eyebrow">Table Reservation Status</span>
+      <h1 class="editorial-title" style="font-size:2.5rem;margin:10px 0 18px;">{{ reservation.reservation_code }}</h1>
+      <p><strong>Status:</strong> {{ reservation.get_status_display }}</p>
+      <p><strong>Date &amp; Time:</strong> {{ reservation.reservation_date }} at {{ reservation.time_slot|time:"h:i A" }}</p>
+      <p><strong>Guests:</strong> {{ reservation.guest_count }}</p>
+      <p><strong>Assigned Table:</strong> Table {{ reservation.table.table_number }} ({{ reservation.table.get_seating_zone_display }})</p>
+
+      {% if cancel_token and reservation.status == "PENDING" or cancel_token and reservation.status == "CONFIRMED" %}
+      <form method="post" action="{% url 'reservations:cancel' cancel_token %}" style="margin-top:20px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">Cancel Reservation</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

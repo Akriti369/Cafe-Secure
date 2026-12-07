@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Mocktails and Refreshers">
+  <rect width="400" height="280" fill="#EAF4FF"/>
+  <circle cx="200" cy="140" r="90" fill="#FFFFFF" opacity="0.75"/>
+  <path d="M162 76 L238 76 L224 214 L176 214 Z" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <path d="M168 112 L232 112 L221 208 L179 208 Z" fill="#CFE6FF"/>
+  <circle cx="200" cy="148" r="14" fill="#F4D37E" opacity="0.85"/>
+  <line x1="216" y1="44" x2="196" y2="188" stroke="#8B5E3C" stroke-width="4" stroke-linecap="round"/>
+</svg>

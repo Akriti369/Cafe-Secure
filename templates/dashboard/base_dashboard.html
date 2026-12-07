@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border-subtle);">
+      <div>
+        <span class="eyebrow">Role: {{ request.user.get_role_display }}</span>
+        <h1 class="editorial-title" style="font-size:2.2rem;">Staff Management</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <a href="{% url 'dashboard:index' %}" class="pill">Overview</a>
+        <a href="{% url 'dashboard:orders' %}" class="pill">Orders</a>
+        <a href="{% url 'dashboard:reservations' %}" class="pill">Reservations</a>
+        <a href="{% url 'dashboard:menu' %}" class="pill">Menu</a>
+        <a href="{% url 'dashboard:security_logs' %}" class="pill">Security &amp; Audit</a>
+        <a href="{% url 'accounts:mfa_setup' %}" class="pill">MFA Setup</a>
+        {% if request.user.role == "SUPER_ADMIN" %}
+        <a href="{% url 'dashboard:staff' %}" class="pill">Staff RBAC</a>
+        {% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </div>
+
+    {% block dashboard_body %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<div class="menu-editorial-grid" style="margin-bottom:32px;">
+  <div class="menu-entry">
+    <span class="eyebrow">Total Orders</span>
+    <strong class="editorial-title" style="font-size:2.4rem;">{{ total_orders }}</strong>
+  </div>
+  <div class="menu-entry">
+    <span class="eyebrow">Confirmed Revenue</span>
+    <strong class="editorial-title" style="font-size:2.4rem;">₹{{ confirmed_revenue_rupees|floatformat:2 }}</strong>
+  </div>
+  <div class="menu-entry">
+    <span class="eyebrow">Active Reservations</span>
+    <strong class="editorial-title" style="font-size:2.4rem;">{{ active_reservations }}</strong>
+  </div>
+</div>
+
+<div class="editorial-split">
+  <div>
+    <h2 class="editorial-title" style="font-size:1.6rem;margin-bottom:12px;">Recent Orders</h2>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Type</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr><td>{{ o.order_code }}</td><td>{{ o.get_order_type_display }}</td><td>₹{{ o.total_rupees|floatformat:2 }}</td><td>{{ o.get_status_display }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4">No orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h2 class="editorial-title" style="font-size:1.6rem;margin-bottom:12px;">Recent Reservations</h2>
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Date</th><th>Table</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in recent_reservations %}
+        <tr><td>{{ r.reservation_code }}</td><td>{{ r.reservation_date }} {{ r.time_slot|time:"H:i" }}</td><td>{{ r.table.table_number }}</td><td>{{ r.get_status_display }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4">No reservations yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

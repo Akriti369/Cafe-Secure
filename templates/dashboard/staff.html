@@ -1,0 +1,28 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Staff Role Management</h2>
+<table class="data-table">
+  <thead><tr><th>Username</th><th>Current Role</th><th>MFA Enabled</th><th>Update Role</th></tr></thead>
+  <tbody>
+    {% for u in staff_users %}
+    <tr>
+      <td><strong>{{ u.username }}</strong></td>
+      <td>{{ u.get_role_display }}</td>
+      <td>{{ u.mfa_enabled|yesno:"Yes,No" }}</td>
+      <td>
+        <form method="post" action="{% url 'dashboard:staff_role' u.id %}" style="display:flex;gap:8px;">
+          {% csrf_token %}
+          <select name="role" class="form-input" style="width:200px;">
+            {% for val, label in roles %}
+            <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Update</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

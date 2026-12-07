@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Find Your Drink — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <span class="eyebrow">Deterministic Local Recommender</span>
+    <h1 class="editorial-title" style="font-size:2.8rem;margin:8px 0 24px;">Find Your Drink</h1>
+
+    <form method="get" action="{% url 'menu:find_your_drink' %}" style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;margin-bottom:36px;">
+      <div class="editorial-split" style="gap:20px;">
+        <div class="form-group">
+          <label for="id_temp" class="form-label">Temperature</label>
+          <select id="id_temp" name="temperature" class="form-input">
+            <option value="">Any</option>
+            <option value="HOT" {% if selected.temperature == "HOT" %}selected{% endif %}>Hot &amp; Comforting</option>
+            <option value="COLD" {% if selected.temperature == "COLD" %}selected{% endif %}>Cold &amp; Refreshing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="id_caff" class="form-label">Caffeine</label>
+          <select id="id_caff" name="caffeine" class="form-input">
+            <option value="">Any</option>
+            <option value="yes" {% if selected.caffeine == "yes" %}selected{% endif %}>Caffeinated</option>
+            <option value="no" {% if selected.caffeine == "no" %}selected{% endif %}>Caffeine-Free</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="id_flav" class="form-label">Flavour Profile</label>
+          <select id="id_flav" name="flavor" class="form-input">
+            <option value="">Any</option>
+            <option value="CLASSIC" {% if selected.flavor == "CLASSIC" %}selected{% endif %}>Classic</option>
+            <option value="CHOCOLATE" {% if selected.flavor == "CHOCOLATE" %}selected{% endif %}>Chocolate</option>
+            <option value="FRUITY" {% if selected.flavor == "FRUITY" %}selected{% endif %}>Fruity / Citrus</option>
+            <option value="SPICED" {% if selected.flavor == "SPICED" %}selected{% endif %}>Spiced / Herbal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="id_sweet" class="form-label">Sweetness</label>
+          <select id="id_sweet" name="sweetness" class="form-input">
+            <option value="regular">Balanced</option>
+            <option value="low" {% if selected.sweetness == "low" %}selected{% endif %}>Light / Unsweetened</option>
+            <option value="high" {% if selected.sweetness == "high" %}selected{% endif %}>Indulgent</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Show Recommendations</button>
+    </form>
+
+    {% if submitted %}
+    <h2 class="editorial-title" style="font-size:2rem;margin-bottom:20px;">Recommended for You</h2>
+    <div class="menu-editorial-grid">
+      {% for item in recommendations %}
+      <article class="menu-entry">
+        <span class="eyebrow">{{ item.category.name }}</span>
+        <h3 class="editorial-title" style="font-size:1.4rem;margin:6px 0;">{{ item.name }}</h3>
+        <p style="font-size:0.9rem;color:var(--mocha);">{{ item.description }}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong class="menu-entry-price">₹{{ item.price_rupees|floatformat:0 }}</strong>
+          <a href="{% url 'menu:detail' item.slug %}" class="btn btn-primary btn-sm">Customize &amp; Add</a>
+        </div>
+      </article>
+      {% empty %}
+      <p>No exact matches found. Try broadening your preferences.</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

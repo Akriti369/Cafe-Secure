@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" role="img" aria-label="Cute Café Seating Corner">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EAF4FF"/><stop offset="100%" stop-color="#FAF9F7"/></linearGradient>
+  </defs>
+  <rect width="560" height="360" rx="24" fill="url(#cbg)"/>
+  <rect x="64" y="42" width="180" height="170" rx="16" fill="#FFFFFF" stroke="#CFE6FF" stroke-width="3"/>
+  <line x1="154" y1="42" x2="154" y2="212" stroke="#DCEEFF" stroke-width="2"/>
+  <line x1="64" y1="127" x2="244" y2="127" stroke="#DCEEFF" stroke-width="2"/>
+  <ellipse cx="320" cy="288" rx="135" ry="20" fill="#DCEEFF"/>
+  <rect x="314" y="198" width="12" height="90" fill="#8B5E3C"/>
+  <ellipse cx="320" cy="198" rx="92" ry="18" fill="#FFFFFF" stroke="#D9B99B" stroke-width="3"/>
+  <rect x="285" y="168" width="42" height="26" rx="6" fill="#FAF9F7" stroke="#8B5E3C" stroke-width="2"/>
+  <ellipse cx="356" cy="184" rx="22" ry="8" fill="#D9B99B"/>
+  <path d="M180 288 V218 C180 202, 224 202, 224 218 V288" fill="#DCEEFF" stroke="#8B5E3C" stroke-width="2"/>
+  <path d="M416 288 V218 C416 202, 460 202, 460 218 V288" fill="#DCEEFF" stroke="#8B5E3C" stroke-width="2"/>
+  <circle cx="470" cy="110" r="28" fill="#9BB892" opacity="0.75"/>
+  <rect x="456" y="132" width="28" height="28" rx="6" fill="#D9B99B"/>
+</svg>

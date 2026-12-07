@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-label="36 Mall illustrated café storefront with road, trees and location pin">
+  <ellipse cx="240" cy="175" rx="200" ry="130" fill="#F8C3CC" opacity="0.55"/>
+  <path d="M20 296 Q240 264 460 296 L460 330 L20 330 Z" fill="#54352E" opacity="0.16"/>
+  <circle cx="74" cy="204" r="32" fill="#A4B985" stroke="#174F43" stroke-width="2.4"/>
+  <rect x="70" y="234" width="8" height="44" fill="#54352E"/>
+  <circle cx="406" cy="204" r="32" fill="#A4B985" stroke="#174F43" stroke-width="2.4"/>
+  <rect x="402" y="234" width="8" height="44" fill="#54352E"/>
+  <!-- Storefront Building -->
+  <rect x="130" y="116" width="220" height="162" rx="12" fill="#FFF6EB" stroke="#174F43" stroke-width="3"/>
+  <!-- Awning with Brand Name -->
+  <path d="M118 134 L362 134 L350 172 L130 172 Z" fill="#F8C3CC" stroke="#54352E" stroke-width="2.6"/>
+  <text x="240" y="159" text-anchor="middle" font-family="serif" font-size="18" font-weight="800" fill="#174F43">कॉफी · 36 MALL</text>
+  <!-- Door & Window -->
+  <rect x="156" y="188" width="76" height="64" rx="6" fill="#FFFFFF" stroke="#174F43" stroke-width="2.4"/>
+  <rect x="260" y="188" width="60" height="90" rx="6" fill="#174F43"/>
+  <!-- Location Pin cleanly above roof -->
+  <path d="M240 16 C222 16, 212 32, 216 48 C220 66, 240 86, 240 86 C240 86, 260 66, 264 48 C268 32, 258 16, 240 16 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.4"/>
+  <circle cx="240" cy="42" r="8" fill="#FFF6EB"/>
+</svg>

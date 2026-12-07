@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 290" role="img" aria-label="Cute illustrated pink कॉफी takeaway cup body">
+  <defs>
+    <linearGradient id="cupCyl" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="55%" stop-color="#FFF7EE"/>
+      <stop offset="85%" stop-color="#F7DFDD"/>
+      <stop offset="100%" stop-color="#ECC7CD"/>
+    </linearGradient>
+    <linearGradient id="sleeveCyl" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FAD4DC"/>
+      <stop offset="45%" stop-color="#F8C3CC"/>
+      <stop offset="85%" stop-color="#ECA5B4"/>
+      <stop offset="100%" stop-color="#DF91A3"/>
+    </linearGradient>
+    <pattern id="pencilHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#B76A7C" stroke-width="0.9" opacity="0.28"/>
+    </pattern>
+    <radialGradient id="cupBeanA" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#9A624B"/>
+      <stop offset="52%" stop-color="#5E3A2E"/>
+      <stop offset="100%" stop-color="#321C15"/>
+    </radialGradient>
+    <radialGradient id="cupBeanB" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#8B5642"/>
+      <stop offset="55%" stop-color="#54352E"/>
+      <stop offset="100%" stop-color="#2B1712"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft base shadow -->
+  <ellipse cx="130" cy="274" rx="64" ry="8" fill="#54352E" opacity="0.12"/>
+
+  <!-- Cup Tapered Body -->
+  <path d="M52 24 L208 24 L186 265 C184 277, 76 277, 74 265 Z" fill="url(#cupCyl)" stroke="#54352E" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Left glossy highlight -->
+  <path d="M64 34 L77 254" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Pink Textured Sleeve -->
+  <path d="M57 82 L203 82 L192 210 L68 210 Z" fill="url(#sleeveCyl)" stroke="#54352E" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M57 82 L203 82 L192 210 L68 210 Z" fill="url(#pencilHatch)"/>
+  <!-- Sleeve stitched top & bottom border -->
+  <path d="M64 90 L196 90" stroke="#FFF6EB" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.8"/>
+  <path d="M73 202 L187 202" stroke="#FFF6EB" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.8"/>
+
+  <!-- Cute decorative sparkles & tiny heart on sleeve -->
+  <path d="M78 124 L80 118 L82 124 L88 126 L82 128 L80 134 L78 128 L72 126 Z" fill="#FFF6EB" opacity="0.9"/>
+  <path d="M180 144 C180 140, 186 140, 186 144 C186 148, 180 151, 180 151 C180 151, 174 148, 174 144 C174 140, 180 140, 180 144 Z" fill="#C98191"/>
+
+  <!-- Sleeve Medallion -->
+  <circle cx="130" cy="134" r="35" fill="#FFF6EB" stroke="#54352E" stroke-width="2.8"/>
+  <circle cx="130" cy="134" r="30.5" fill="none" stroke="#C98191" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+  <!-- Realistic 3D Roasted Coffee Beans inside Medallion -->
+  <g transform="translate(118,133) rotate(-20)">
+    <ellipse cx="1" cy="2" rx="10" ry="15" fill="#2B1712" opacity="0.2"/>
+    <ellipse cx="0" cy="0" rx="10" ry="15" fill="url(#cupBeanA)" stroke="#2F1B15" stroke-width="1.6"/>
+    <path d="M0 -13 C3 -5, -3 5, 0 13" stroke="#24120E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M-1 -12 C2 -5, -4 5, -1 12" stroke="#B68068" stroke-width="0.9" fill="none" opacity="0.55"/>
+    <ellipse cx="-4" cy="-6" rx="2.6" ry="4.8" fill="#FFF6EB" opacity="0.22" transform="rotate(-14 -4 -6)"/>
+  </g>
+  <g transform="translate(142,135) rotate(19)">
+    <ellipse cx="1" cy="2" rx="9.8" ry="14.5" fill="#2B1712" opacity="0.2"/>
+    <ellipse cx="0" cy="0" rx="9.8" ry="14.5" fill="url(#cupBeanB)" stroke="#2F1B15" stroke-width="1.6"/>
+    <path d="M0 -12.5 C-3 -4, 3 4, 0 12.5" stroke="#24120E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M1 -11.5 C-2 -4, 4 4, 1 11.5" stroke="#B68068" stroke-width="0.9" fill="none" opacity="0.55"/>
+    <ellipse cx="-3.6" cy="-5.5" rx="2.4" ry="4.4" fill="#FFF6EB" opacity="0.22" transform="rotate(-12 -3.6 -5.5)"/>
+  </g>
+
+  <!-- Brand Wordmark -->
+  <text x="130" y="192" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="800" fill="#174F43">कॉफी</text>
+
+  <!-- Cute Kawaii Rosy Cheeks & Little Smile on Lower Cup -->
+  <ellipse cx="103" cy="236" rx="7.5" ry="4.2" fill="#F29BAE" opacity="0.68"/>
+  <ellipse cx="157" cy="236" rx="7.5" ry="4.2" fill="#F29BAE" opacity="0.68"/>
+  <path d="M122 234 Q130 242 138 234" stroke="#54352E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+
+  <!-- Hand-drawn texture accents -->
+  <path d="M84 52 L106 52 M156 54 L178 54" stroke="#C98191" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+</svg>

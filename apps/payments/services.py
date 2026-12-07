@@ -1,0 +1,255 @@
+"""Server-side Razorpay integration: signature + gateway API capture verification + refunds."""
+
+import hashlib
+import hmac
+
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from apps.orders.models import Order
+from apps.security.models import SecurityEvent
+from apps.security.resilience import CircuitOpenError, razorpay_circuit, retry_with_backoff
+from apps.security.services import log_audit_event, log_security_event
+
+from .models import Payment, ProcessedWebhookEvent
+
+
+class PaymentConfigError(Exception):
+    """Raised when Razorpay credentials are not configured."""
+
+
+class PaymentVerificationError(Exception):
+    """Raised when payment signature, gateway status, amount, or ownership verification fails."""
+
+
+def get_razorpay_client():
+    import razorpay
+
+    key_id = getattr(settings, "RAZORPAY_KEY_ID", "")
+    key_secret = getattr(settings, "RAZORPAY_KEY_SECRET", "")
+    if not key_id or not key_secret or "replace_with" in key_id:
+        raise PaymentConfigError("Razorpay test-mode credentials are not configured.")
+    return razorpay.Client(auth=(key_id, key_secret))
+
+
+def create_razorpay_order(order: Order) -> Payment:
+    """Create a Razorpay order using server-computed integer paise, protected by circuit breaker & backoff."""
+    client = get_razorpay_client()
+    try:
+        rp_order = razorpay_circuit.call(
+            lambda: retry_with_backoff(
+                lambda: client.order.create(
+                    {
+                        "amount": order.total_paise,
+                        "currency": "INR",
+                        "receipt": order.order_code,
+                        "payment_capture": 1,
+                    }
+                ),
+                retries=2,
+                base_delay=0.2,
+            )
+        )
+    except (CircuitOpenError, Exception) as exc:
+        raise PaymentConfigError(f"Razorpay order creation failed: {exc}") from exc
+    return Payment.objects.create(
+        order=order,
+        razorpay_order_id=rp_order["id"],
+        amount_paise=order.total_paise,
+        currency="INR",
+        status=Payment.Status.CREATED,
+    )
+
+
+def verify_payment_signature(razorpay_order_id: str, razorpay_payment_id: str, razorpay_signature: str) -> bool:
+    """Constant-time HMAC-SHA256 verification for Razorpay checkout callback."""
+    secret = getattr(settings, "RAZORPAY_KEY_SECRET", "")
+    if not secret or not razorpay_order_id or not razorpay_payment_id or not razorpay_signature:
+        return False
+
+    payload = f"{razorpay_order_id}|{razorpay_payment_id}".encode("utf-8")
+    expected = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, razorpay_signature)
+
+
+def verify_webhook_signature(raw_body: bytes, signature: str) -> bool:
+    """Constant-time HMAC-SHA256 verification against raw webhook request body."""
+    secret = getattr(settings, "RAZORPAY_WEBHOOK_SECRET", "")
+    if not secret or not raw_body or not signature:
+        return False
+
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
+
+def fetch_gateway_payment(razorpay_payment_id: str) -> dict:
+    """Fetch authoritative payment state directly from Razorpay API (outside DB locks)."""
+    client = get_razorpay_client()
+    try:
+        return razorpay_circuit.call(
+            lambda: retry_with_backoff(lambda: client.payment.fetch(razorpay_payment_id), retries=2, base_delay=0.2)
+        )
+    except Exception as exc:
+        raise PaymentVerificationError(f"Unable to verify payment with Razorpay API: {exc}") from exc
+
+
+def verify_and_capture_callback(
+    razorpay_order_id: str,
+    razorpay_payment_id: str,
+    razorpay_signature: str,
+    request=None,
+) -> Payment:
+    """
+    Full 11-step payment verification:
+    1. Verify HMAC-SHA256 signature.
+    2. Fetch actual payment from Razorpay API.
+    3. Require status == 'captured' (reject 'authorized' / uncaptured).
+    4. Verify order_id, amount, currency, and non-reuse atomically.
+    """
+    if not verify_payment_signature(razorpay_order_id, razorpay_payment_id, razorpay_signature):
+        raise PaymentVerificationError("Invalid payment signature.")
+
+    rp_payment = fetch_gateway_payment(razorpay_payment_id)
+    if rp_payment.get("status") != "captured":
+        raise PaymentVerificationError("Payment is not captured at the gateway.")
+    if rp_payment.get("order_id") != razorpay_order_id:
+        raise PaymentVerificationError("Gateway payment does not belong to this Razorpay order.")
+
+    return process_verified_payment(
+        razorpay_order_id=razorpay_order_id,
+        razorpay_payment_id=razorpay_payment_id,
+        amount_paise=rp_payment.get("amount"),
+        currency=rp_payment.get("currency", "INR"),
+        request=request,
+    )
+
+
+def process_verified_payment(
+    razorpay_order_id: str,
+    razorpay_payment_id: str,
+    amount_paise: int | None = None,
+    currency: str = "INR",
+    event_id: str = "",
+    request=None,
+) -> Payment:
+    """Atomically verify ownership, amount, and idempotency, then mark Payment CAPTURED and Order CONFIRMED."""
+    with transaction.atomic():
+        if event_id:
+            try:
+                with transaction.atomic():
+                    ProcessedWebhookEvent.objects.create(event_id=event_id, event_type="payment.captured")
+            except IntegrityError:
+                existing = Payment.objects.filter(razorpay_order_id=razorpay_order_id).first()
+                if existing:
+                    return existing
+                raise PaymentVerificationError("Duplicate webhook event.")
+
+        payment = Payment.objects.select_for_update().filter(razorpay_order_id=razorpay_order_id).first()
+        if not payment:
+            raise PaymentVerificationError("Unknown payment order reference.")
+
+        order = Order.objects.select_for_update().get(pk=payment.order_id)
+
+        if payment.status == Payment.Status.CAPTURED:
+            if payment.razorpay_payment_id and payment.razorpay_payment_id != razorpay_payment_id:
+                raise PaymentVerificationError("Conflicting payment ID for already captured order.")
+            return payment
+
+        duplicate = (
+            Payment.objects.filter(razorpay_payment_id=razorpay_payment_id)
+            .exclude(pk=payment.pk)
+            .exists()
+        )
+        if duplicate:
+            raise PaymentVerificationError("Payment ID is already associated with another order.")
+
+        if amount_paise is None or int(amount_paise) != payment.amount_paise:
+            raise PaymentVerificationError("Captured amount does not match order total.")
+
+        if currency != payment.currency:
+            raise PaymentVerificationError("Currency mismatch.")
+
+        payment.razorpay_payment_id = razorpay_payment_id
+        if event_id:
+            payment.last_webhook_event_id = event_id
+        payment.save(update_fields=["razorpay_payment_id", "last_webhook_event_id", "updated_at"])
+
+        payment.transition_to(Payment.Status.CAPTURED)
+        if order.status == Order.Status.PENDING_PAYMENT:
+            order.transition_to(Order.Status.CONFIRMED)
+
+        log_audit_event(
+            actor=None,
+            action="payment_captured",
+            target_type="Order",
+            target_id=order.order_code,
+            after_state={"payment_status": payment.status, "order_status": order.status},
+            request=request,
+        )
+        log_security_event(
+            "payment_verified_captured",
+            severity=SecurityEvent.Severity.INFO,
+            request=request,
+            details={"order_code": order.order_code},
+        )
+        return payment
+
+
+def process_failed_payment(razorpay_order_id: str, event_id: str = "", request=None) -> None:
+    """Handle payment failure webhook safely and idempotently."""
+    with transaction.atomic():
+        if event_id:
+            try:
+                with transaction.atomic():
+                    ProcessedWebhookEvent.objects.create(event_id=event_id, event_type="payment.failed")
+            except IntegrityError:
+                return
+
+        payment = Payment.objects.select_for_update().filter(razorpay_order_id=razorpay_order_id).first()
+        if not payment:
+            return
+        if payment.status in (Payment.Status.CAPTURED, Payment.Status.REFUNDED):
+            return
+        if event_id:
+            payment.last_webhook_event_id = event_id
+            payment.save(update_fields=["last_webhook_event_id", "updated_at"])
+        payment.transition_to(Payment.Status.FAILED)
+        log_security_event(
+            "payment_failed",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"razorpay_order_id": razorpay_order_id},
+        )
+
+
+def issue_refund(order: Order, actor, request=None) -> Payment:
+    """Authorized, idempotent refund workflow for captured payments."""
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().filter(order=order).first()
+        if not payment or payment.status != Payment.Status.CAPTURED or not payment.razorpay_payment_id:
+            raise PaymentVerificationError("Only captured payments can be refunded.")
+        if payment.refund_id:
+            raise PaymentVerificationError("Refund already processed for this payment.")
+
+        client = get_razorpay_client()
+        rp_refund = client.payment.refund(payment.razorpay_payment_id, {"amount": payment.amount_paise})
+
+        payment.refund_id = rp_refund["id"]
+        payment.refunded_at = timezone.now()
+        payment.refunded_by = actor
+        payment.save(update_fields=["refund_id", "refunded_at", "refunded_by", "updated_at"])
+        payment.transition_to(Payment.Status.REFUNDED)
+
+        if order.can_transition_to(Order.Status.CANCELLED):
+            order.transition_to(Order.Status.CANCELLED)
+
+        log_audit_event(
+            actor=actor,
+            action="payment_refunded",
+            target_type="Order",
+            target_id=order.order_code,
+            after_state={"refund_id": payment.refund_id, "payment_status": payment.status},
+            request=request,
+        )
+        return payment

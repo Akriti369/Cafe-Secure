@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reservations — {{ CAFE.name }}{% endblock %}
+
+{% block extra_head %}
+{% if TURNSTILE_ENABLED %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:44px;">
+  <div class="container editorial-split" style="align-items:start;">
+    <div>
+      <span class="handwritten-note">✦ {{ CAFE.location_name }} · {{ CAFE.opening_hours }}</span>
+      <h1 class="editorial-title" style="font-size:clamp(2.2rem, 4.2vw, 3.1rem);margin:8px 0 12px;">
+        A little corner, just for you.
+      </h1>
+      <p style="color:var(--chocolate);margin-bottom:24px;">
+        Make time for good food, good company and a little pause.
+      </p>
+
+      <div style="text-align:center;margin-bottom:24px;">
+        <img src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" style="max-width:100%;height:auto;" alt="Illustrated café table, two chairs, hanging lamp, plants and coffee cups">
+      </div>
+
+      <div class="story-mini">
+        <strong style="color:var(--forest);display:block;margin-bottom:6px;">Seating Zones</strong>
+        <p style="margin:0;font-size:0.9rem;">Window Booth · Indoor Main · Quiet Lounge · 36 Mall Atrium Patio</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <span class="eyebrow" style="margin-bottom:14px;">Book Your Table</span>
+      <form method="post" action="{% url 'reservations:home' %}">
+        {% csrf_token %}
+        <div class="sr-only" aria-hidden="true">{{ form.website }}</div>
+
+        <div class="form-group">
+          <label for="id_reservation_date" class="form-label">Reservation Date</label>
+          {{ form.reservation_date }}
+          {{ form.reservation_date.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_guest_count" class="form-label">Number of Guests (1–10)</label>
+          {{ form.guest_count }}
+          {{ form.guest_count.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_seating_preference" class="form-label">Seating Preference</label>
+          {{ form.seating_preference }}
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Available Time Slots</span>
+          <input type="hidden" id="id_time_slot" name="time_slot" value="{{ form.time_slot.value|default:'' }}">
+          <div id="slot-picker-grid" class="category-pills" style="margin-bottom:8px;">
+            {% for slot in slots %}
+            <button
+              type="button"
+              class="pill"
+              data-slot="{{ slot.value }}"
+              {% if not slot.available %}disabled{% endif %}
+            >
+              {{ slot.label }}{% if not slot.available %} (Full){% endif %}
+            </button>
+            {% endfor %}
+          </div>
+          {{ form.time_slot.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_customer_name" class="form-label">Your Name</label>
+          {{ form.customer_name }}
+          {{ form.customer_name.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_customer_contact" class="form-label">Phone or Email</label>
+          {{ form.customer_contact }}
+          {{ form.customer_contact.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_notes" class="form-label">Special Notes (optional)</label>
+          {{ form.notes }}
+        </div>
+
+        {% if TURNSTILE_ENABLED %}
+        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" style="margin-bottom:18px;"></div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Request Reservation</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/reservation-calendar.js' %}" defer></script>
+{% endblock %}

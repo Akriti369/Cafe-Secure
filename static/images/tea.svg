@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Tea and Non-Coffee">
+  <rect width="400" height="280" fill="#FAF9F7"/>
+  <circle cx="200" cy="140" r="95" fill="#EAF4FF"/>
+  <path d="M135 120 C135 188, 165 205, 200 205 C235 205, 265 188, 265 120 Z" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <ellipse cx="200" cy="120" rx="65" ry="15" fill="#9BB892"/>
+  <ellipse cx="200" cy="120" rx="22" ry="6" fill="#FAF9F7" opacity="0.8"/>
+</svg>

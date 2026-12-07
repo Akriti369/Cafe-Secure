@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Location — {{ CAFE.location_name }} | {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="hero-subpage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+  <div class="container editorial-split">
+    <div>
+      <span class="handwritten-note">✦ come say hello</span>
+      <h1 class="editorial-title" style="font-size:clamp(2.3rem, 4.5vw, 3.4rem);margin:8px 0 14px;">
+        Find your little pause.
+      </h1>
+      <div class="form-card" style="background:var(--pink-soft);">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <img src="{% static 'images/illustrations/location-pin.svg' %}" width="28" height="34" alt="" aria-hidden="true">
+          <strong style="font-size:1.3rem;color:var(--forest);">{{ CAFE.location_name }}</strong>
+        </div>
+        <p style="margin:0 0 6px;"><strong>Address:</strong> {{ CAFE.address }}</p>
+        <p style="margin:0 0 6px;"><strong>City:</strong> {{ CAFE.city }}</p>
+        <p style="margin:0 0 16px;"><strong>Phone:</strong> {{ CAFE.contact_phone }}</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="{{ CAFE.directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Directions →</a>
+          <a href="{% url 'reservations:home' %}" class="btn btn-secondary">Reserve a Table</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <img src="{% static 'images/illustrations/cafe-storefront.svg' %}" width="460" height="326" style="max-width:100%;height:auto;" alt="Illustrated कॉफी storefront at 36 Mall">
+      <div class="hours-diamond" style="width:190px;height:190px;margin-top:20px;">
+        <div class="hours-diamond-inner">
+          <h3>hours</h3>
+          <p>{{ CAFE.opening_hours }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" role="img" aria-label="Cozy café seating with table, two chairs, coffee cups, plant and hanging lamp">
+  <!-- Organic Pink Backdrop -->
+  <ellipse cx="230" cy="195" rx="190" ry="138" fill="#F8C3CC" opacity="0.65"/>
+  <!-- Hanging Lamp -->
+  <line x1="230" y1="0" x2="230" y2="56" stroke="#174F43" stroke-width="3"/>
+  <path d="M196 86 C196 58, 264 58, 264 86 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.6"/>
+  <circle cx="230" cy="90" r="7" fill="#FFF6EB"/>
+  <!-- Left Chair -->
+  <path d="M106 296 V202 C106 186, 148 186, 148 202 V296" fill="#A4B985" stroke="#174F43" stroke-width="2.6"/>
+  <line x1="106" y1="246" x2="148" y2="246" stroke="#174F43" stroke-width="2.6"/>
+  <!-- Right Chair -->
+  <path d="M312 296 V202 C312 186, 354 186, 354 202 V296" fill="#A4B985" stroke="#174F43" stroke-width="2.6"/>
+  <line x1="312" y1="246" x2="354" y2="246" stroke="#174F43" stroke-width="2.6"/>
+  <!-- Café Table -->
+  <rect x="224" y="206" width="12" height="90" fill="#54352E"/>
+  <ellipse cx="230" cy="296" rx="48" ry="8" fill="#54352E"/>
+  <ellipse cx="230" cy="204" rx="92" ry="16" fill="#FFF6EB" stroke="#54352E" stroke-width="2.8"/>
+  <!-- Two Coffee Cups on Table -->
+  <rect x="184" y="178" width="24" height="20" rx="5" fill="#FFFDF9" stroke="#54352E" stroke-width="2.2"/>
+  <rect x="252" y="178" width="24" height="20" rx="5" fill="#F8C3CC" stroke="#54352E" stroke-width="2.2"/>
+  <!-- Small Vase / Flower -->
+  <rect x="223" y="174" width="14" height="20" rx="4" fill="#174F43"/>
+  <circle cx="230" cy="166" r="7" fill="#C98191"/>
+  <!-- Potted Indoor Plant -->
+  <path d="M388 296 L418 296 L424 256 L382 256 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.4"/>
+  <path d="M403 256 Q386 218 370 226 Q388 248 403 256 Z" fill="#A4B985" stroke="#174F43" stroke-width="2"/>
+  <path d="M403 256 Q420 214 438 224 Q420 248 403 256 Z" fill="#174F43"/>
+</svg>

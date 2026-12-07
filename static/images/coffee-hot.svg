@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Hot Coffee">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAF9F7"/><stop offset="100%" stop-color="#EAF4FF"/></linearGradient>
+  </defs>
+  <rect width="400" height="280" fill="url(#bg)"/>
+  <circle cx="320" cy="60" r="46" fill="#DCEEFF" opacity="0.6"/>
+  <ellipse cx="200" cy="212" rx="102" ry="20" fill="#CFE6FF"/>
+  <ellipse cx="200" cy="206" rx="92" ry="16" fill="#FFFFFF" stroke="#DCEEFF" stroke-width="2"/>
+  <path d="M126 112 C126 186, 156 204, 200 204 C244 204, 274 186, 274 112 Z" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <path d="M272 130 C302 130, 302 174, 268 174" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M272 130 C302 130, 302 174, 268 174" fill="none" stroke="#8B5E3C" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="200" cy="112" rx="74" ry="18" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <ellipse cx="200" cy="112" rx="64" ry="13" fill="#8B5E3C"/>
+  <path d="M192 112 Q200 102 208 112 Q200 120 192 112 Z" fill="#FAF9F7"/>
+  <ellipse cx="182" cy="112" rx="10" ry="4" fill="#FAF9F7" opacity="0.9"/>
+  <ellipse cx="218" cy="112" rx="10" ry="4" fill="#FAF9F7" opacity="0.9"/>
+  <path d="M180 78 Q172 56 184 38 M200 74 Q210 50 198 30 M220 78 Q228 56 216 38" fill="none" stroke="#D9B99B" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="96" cy="224" rx="10" ry="6" fill="#8B5E3C" transform="rotate(-20 96 224)"/>
+  <ellipse cx="305" cy="220" rx="9" ry="5.5" fill="#8B5E3C" transform="rotate(28 305 220)"/>
+</svg>

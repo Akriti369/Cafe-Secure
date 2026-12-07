@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" role="img" aria-label="Sleek espresso coffee pour stream">
+  <defs>
+    <linearGradient id="pourGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#54352E"/>
+      <stop offset="55%" stop-color="#8B5A3C"/>
+      <stop offset="100%" stop-color="#C65D0A" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+  <!-- Graceful, thin curved espresso pour ribbon -->
+  <path d="M84 6 C64 42, 46 88, 44 136 C43 162, 46 180, 48 192 C52 192, 55 170, 56 138 C58 94, 72 48, 92 10 Z" fill="url(#pourGrad)"/>
+  <!-- Glossy cream highlight line along the stream -->
+  <path d="M82 18 C67 52, 54 92, 51 136" stroke="#FFF6EB" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.65"/>
+  <!-- Delicate tiny droplets -->
+  <path d="M32 112 C32 108, 36 108, 36 112 C36 116, 32 118, 32 112 Z" fill="#7C4D2F"/>
+  <circle cx="64" cy="154" r="3" fill="#54352E"/>
+  <circle cx="38" cy="168" r="2.2" fill="#8B5A3C"/>
+</svg>

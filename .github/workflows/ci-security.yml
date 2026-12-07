@@ -1,0 +1,63 @@
+name: CI & Security Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: coffee_cafe_test
+          POSTGRES_USER: coffee_app
+          POSTGRES_PASSWORD: ci_test_password_123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run PostgreSQL migrations & pytest suite
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+          DATABASE_URL: postgres://coffee_app:ci_test_password_123@localhost:5432/coffee_cafe_test
+        run: |
+          python manage.py migrate --noinput
+          pytest -v
+
+      - name: Run Django checks
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.testing
+          DATABASE_URL: postgres://coffee_app:ci_test_password_123@localhost:5432/coffee_cafe_test
+        run: python manage.py check
+
+      - name: Static security analysis (Bandit)
+        run: bandit -r apps config -ll
+
+      - name: Dependency vulnerability audit (pip-audit)
+        run: pip-audit -r requirements.txt

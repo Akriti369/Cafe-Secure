@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_code }} — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:740px;">
+    <span class="eyebrow">Digital Receipt &amp; Live Status</span>
+    <h1 class="editorial-title" style="font-size:2.6rem;margin:8px 0 6px;">Order {{ order.order_code }}</h1>
+    <p style="color:var(--mocha);margin-bottom:24px;">
+      Status: <strong>{{ order.get_status_display }}</strong> · {{ order.get_order_type_display }} · {{ order.get_payment_method_display }}
+    </p>
+
+    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
+      <h2 class="editorial-title" style="font-size:1.6rem;margin-bottom:14px;">Items</h2>
+      {% for item in order.items.all %}
+      <div class="bag-line" style="display:flex;justify-content:space-between;">
+        <div>
+          <strong>{{ item.quantity }}x {{ item.item_name }}</strong>
+          {% if item.customizations %}
+          <div class="eyebrow">{{ item.customizations|join:" · " }}</div>
+          {% endif %}
+        </div>
+        <span>₹{{ item.line_total_rupees|floatformat:2 }}</span>
+      </div>
+      {% endfor %}
+      <p style="display:flex;justify-content:space-between;margin-top:16px;"><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
+      <p style="display:flex;justify-content:space-between;"><span>Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
+      <p style="display:flex;justify-content:space-between;font-size:1.2rem;"><strong>Total</strong><strong>₹{{ order.total_rupees|floatformat:2 }}</strong></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

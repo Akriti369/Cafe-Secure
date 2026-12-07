@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="hero-subpage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+  <div class="container editorial-split">
+    <div>
+      <span class="handwritten-note">✦ our scrapbook story</span>
+      <h1 class="editorial-title" style="font-size:clamp(2.4rem, 4.8vw, 3.6rem);margin:8px 0 14px;">
+        Good food. Good company. A little pause.
+      </h1>
+      <p class="brushstroke-tagline" style="font-size:1.3rem;">{{ CAFE.tagline }}</p>
+      <p style="color:var(--chocolate);">
+        Located at {{ CAFE.location_name }}, {{ CAFE.name }} is a warm, sunlit refuge where you can slow down over single-origin espresso, chilled Diet Coke, fresh pizzas, and comforting desserts.
+      </p>
+    </div>
+    <div style="text-align:center;">
+      <div class="polaroid-card" style="display:inline-block;max-width:390px;cursor:default;">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/hero-cafe-table.jpg' %}" alt="Morning coffee and flaky croissant at {{ CAFE.name }}">
+        <div class="polaroid-caption">slow mornings at {{ CAFE.location_name }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Our Story -->
+<section class="section">
+  <div class="container editorial-split">
+    <div class="hero-visual-frame">
+      <img src="{% static 'images/real-hot-coffee.jpg' %}" alt="Hand-poured latte art cappuccino">
+    </div>
+    <div>
+      <span class="eyebrow">Our Story</span>
+      <h2 class="editorial-title" style="font-size:2.4rem;margin:12px 0 14px;">Brewed for unhurried hours.</h2>
+      <p style="color:var(--chocolate);">
+        We started {{ CAFE.name }} with a simple wish: to build a café that feels like a handwritten letter — warm, unhurried, and full of small, thoughtful details.
+      </p>
+      <img src="{% static 'images/illustrations/coffee-beans.svg' %}" width="84" height="70" alt="" aria-hidden="true">
+    </div>
+  </div>
+</section>
+
+<!-- More Than Coffee -->
+<section class="pink-band">
+  <div class="container">
+    <div class="sparkle-heading">
+      <div class="sparkle-title-wrap">
+        <span style="color:var(--chocolate);font-weight:700;">＼ | ／</span>
+        <h2 class="editorial-title">More Than Coffee</h2>
+        <span style="color:var(--chocolate);font-weight:700;">＼ | ／</span>
+      </div>
+      <p class="sparkle-sub">From espresso &amp; Diet Coke to freshly baked flatbreads and tiramisu.</p>
+    </div>
+    <div class="features-4-grid">
+      <div class="feature-icon-item">
+        <img src="{% static 'images/illustrations/cappuccino-cup.svg' %}" width="60" height="50" alt="" aria-hidden="true">
+        <h3>Artisan Coffee</h3>
+        <p>Hot &amp; cold espresso pours</p>
+      </div>
+      <div class="feature-icon-item">
+        <img src="{% static 'images/illustrations/diet-coke-can.svg' %}" width="44" height="66" alt="" aria-hidden="true">
+        <h3>Chilled Coolers</h3>
+        <p>Diet Coke, mocktails &amp; shakes</p>
+      </div>
+      <div class="feature-icon-item">
+        <img src="{% static 'images/illustrations/pizza-slice.svg' %}" width="56" height="56" alt="" aria-hidden="true">
+        <h3>All-Day Kitchen</h3>
+        <p>Pizzas, pastas, burgers &amp; fries</p>
+      </div>
+      <div class="feature-icon-item">
+        <img src="{% static 'images/illustrations/cheesecake.svg' %}" width="58" height="52" alt="" aria-hidden="true">
+        <h3>Sweet Bakes</h3>
+        <p>Brownies, waffles &amp; cheesecake</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Made for Little Moments + Our Philosophy -->
+<section class="section">
+  <div class="container editorial-split">
+    <div class="story-card" style="background:var(--pink-soft);">
+      <span class="handwritten-note">✦ our philosophy</span>
+      <h2 class="editorial-title" style="font-size:2.2rem;margin:8px 0 12px;">Made for Little Moments</h2>
+      <p style="color:var(--chocolate);margin-bottom:22px;">
+        Whether you are catching up with friends, reading by the window, or taking a breather between errands, there is always a warm cup and a quiet table waiting for you.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'menu:list' %}" class="btn btn-primary">Explore Menu →</a>
+        <a href="{% url 'reservations:home' %}" class="btn btn-secondary">Reserve a Table</a>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <img src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" style="max-width:100%;height:auto;" alt="Cozy café seating illustration" loading="lazy">
+    </div>
+  </div>
+</section>
+{% endblock %}

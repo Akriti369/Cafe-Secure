@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" role="img" aria-label="36 Mall Location Map Illustration">
+  <rect width="560" height="320" rx="20" fill="#FAF9F7" stroke="#CFE6FF" stroke-width="2"/>
+  <path d="M0 110 H560 M0 220 H560 M170 0 V320 M390 0 V320" stroke="#EAF4FF" stroke-width="16"/>
+  <rect x="190" y="122" width="180" height="82" rx="16" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <text x="280" y="158" text-anchor="middle" font-family="serif" font-size="20" font-weight="bold" fill="#2B2B2B">36 MALL</text>
+  <text x="280" y="182" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8B5E3C">कॉफी — Ground Atrium</text>
+  <circle cx="280" cy="112" r="9" fill="#8B5E3C"/>
+</svg>

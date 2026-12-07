@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Guest Checkout — {{ CAFE.name }}{% endblock %}
+
+{% block extra_head %}
+{% if TURNSTILE_ENABLED %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container editorial-split">
+    <div>
+      <span class="eyebrow">No Account Required</span>
+      <h1 class="editorial-title" style="font-size:2.6rem;margin:8px 0 24px;">Guest Checkout</h1>
+
+      <form method="post" action="{% url 'orders:checkout' %}">
+        {% csrf_token %}
+        {{ form.idempotency_key }}
+        <div class="sr-only" aria-hidden="true">{{ form.website }}</div>
+
+        <div class="form-group">
+          <label for="id_customer_name" class="form-label">Name</label>
+          {{ form.customer_name }}
+          {{ form.customer_name.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_customer_contact" class="form-label">Phone or Email (for order status)</label>
+          {{ form.customer_contact }}
+          {{ form.customer_contact.errors }}
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Order Type</span>
+          {{ form.order_type }}
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Payment Method</span>
+          {{ form.payment_method }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_special_instructions" class="form-label">Special Instructions</label>
+          {{ form.special_instructions }}
+        </div>
+
+        {% if TURNSTILE_ENABLED %}
+        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" style="margin-bottom:18px;"></div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">Place Order</button>
+      </form>
+    </div>
+
+    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
+      <h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Order Summary</h2>
+      {% for line in cart.lines %}
+      <div class="bag-line">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>{{ line.quantity }}x {{ line.item_name }}</strong>
+          <span>₹{{ line.line_total_rupees|floatformat:2 }}</span>
+        </div>
+        {% if line.option_labels %}
+        <div class="eyebrow">{{ line.option_labels|join:" · " }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <p style="display:flex;justify-content:space-between;margin-top:16px;"><span>Subtotal</span><span>₹{{ cart.subtotal_rupees|floatformat:2 }}</span></p>
+      <p style="display:flex;justify-content:space-between;"><span>GST (5%)</span><span>₹{{ cart.tax_rupees|floatformat:2 }}</span></p>
+      <p style="display:flex;justify-content:space-between;font-size:1.2rem;"><strong>Server-Verified Total</strong><strong>₹{{ cart.total_rupees|floatformat:2 }}</strong></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

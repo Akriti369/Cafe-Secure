@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" role="img" aria-label="Hand-drawn vintage telephone">
+  <path d="M24 44 C24 26, 96 26, 96 44 L88 52 L74 48 L74 38 L46 38 L46 48 L32 52 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.6"/>
+  <path d="M30 56 L90 56 L98 86 L22 86 Z" fill="#F8C3CC" stroke="#54352E" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="60" cy="71" r="10" fill="#FFF6EB" stroke="#54352E" stroke-width="2.2"/>
+</svg>

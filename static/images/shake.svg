@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Shakes and Smoothies">
+  <rect width="400" height="280" fill="#FAF9F7"/>
+  <circle cx="200" cy="140" r="95" fill="#DCEEFF" opacity="0.65"/>
+  <path d="M160 95 L240 95 L222 215 L178 215 Z" fill="#D9B99B" stroke="#8B5E3C" stroke-width="2"/>
+  <ellipse cx="200" cy="95" rx="40" ry="18" fill="#FFFFFF" stroke="#8B5E3C" stroke-width="2"/>
+  <line x1="215" y1="45" x2="198" y2="175" stroke="#8B5E3C" stroke-width="4" stroke-linecap="round"/>
+</svg>

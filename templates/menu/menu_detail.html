@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ item.name }} — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container editorial-split">
+    <div>
+      <div class="hero-visual-frame">
+        <img src="{% static item.image_path %}" alt="{{ item.name }}">
+      </div>
+      <div class="story-mini" style="margin-top:20px;">
+        <p class="eyebrow-plain">Demonstration Product Information</p>
+        <p style="font-size:0.9rem;margin:6px 0;"><strong>Ingredients:</strong> {{ item.ingredients_demo }}</p>
+        <p style="font-size:0.9rem;margin:0;color:var(--muted);"><strong>Allergens:</strong> {{ item.allergens_demo }}</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <a href="{% url 'menu:list' %}" class="eyebrow-plain" style="text-decoration:underline;">← Back to Menu</a>
+      <h1 class="editorial-title" style="font-size:2.6rem;margin:10px 0 6px;">{{ item.name }}</h1>
+      <p class="menu-entry-price" style="font-size:1.55rem;margin:0 0 14px;">₹{{ item.price_rupees|floatformat:0 }}</p>
+      <p style="color:var(--muted);">{{ item.description }}</p>
+
+      {% if item.is_available %}
+      <form method="post" action="{% url 'cart:add' %}" data-ajax-cart>
+        {% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ item.id }}">
+
+        {% for group in customization_groups %}
+        <fieldset style="border:1px solid var(--border-blue);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--ivory);">
+          <legend class="eyebrow-plain" style="padding:0 6px;">{{ group.name }}</legend>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            {% for opt in group.options.all %}
+              {% if opt.is_available %}
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;">
+                {% if group.selection_type == "SINGLE" %}
+                <input type="radio" name="group_{{ group.id }}" value="{{ opt.id }}">
+                {% else %}
+                <input type="checkbox" name="options" value="{{ opt.id }}">
+                {% endif %}
+                <span>{{ opt.name }}{% if opt.price_delta_paise %} (+₹{{ opt.price_delta_rupees|floatformat:0 }}){% endif %}</span>
+              </label>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endfor %}
+
+        <div class="form-group" style="max-width:140px;">
+          <label for="id_quantity" class="form-label">Quantity</label>
+          <input id="id_quantity" type="number" name="quantity" value="1" min="1" max="20" class="form-input">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Add to Shopping Bag</button>
+      </form>
+      {% else %}
+      <p style="color:var(--coffee);font-weight:600;">Currently unavailable.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

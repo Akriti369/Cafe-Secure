@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Hand-drawn mushroom">
+  <path d="M18 52 C18 22, 82 22, 82 52 Z" fill="#FFF6EB" stroke="#54352E" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M40 52 L38 82 C38 88, 62 88, 62 82 L60 52" fill="#FAF0E2" stroke="#54352E" stroke-width="2.8"/>
+  <path d="M46 60 L46 76 M54 62 L54 74" stroke="#C98191" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" role="img" aria-label="Hand-drawn pizza slice">
+  <path d="M20 26 L92 44 L36 92 Z" fill="#F2B138" stroke="#54352E" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M18 24 Q54 14 94 42" stroke="#E39D54" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="44" cy="48" r="6" fill="#C65D0A"/>
+  <circle cx="62" cy="54" r="6" fill="#C65D0A"/>
+  <circle cx="42" cy="68" r="5" fill="#A4B985"/>
+</svg>

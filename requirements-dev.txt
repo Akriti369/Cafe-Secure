@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Testing & Security Scanning (Dev / CI only)
+pytest==8.3.5
+pytest-django==4.10.0
+bandit==1.8.3
+pip-audit==2.8.0

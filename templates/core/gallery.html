@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gallery — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="hero-subpage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+  <div class="container" style="text-align:center;">
+    <span class="handwritten-note">✦ polaroid scrapbook</span>
+    <h1 class="editorial-title" style="font-size:clamp(2.3rem, 4.8vw, 3.4rem);margin:6px 0 10px;">
+      Little moments at {{ CAFE.name }}.
+    </h1>
+    <p style="color:var(--chocolate);max-width:52ch;margin:0 auto;">
+      Representative café mood &amp; menu photography — click any Polaroid to view in full.
+    </p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+  <div class="container">
+    <div class="masonry-gallery">
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/real-hot-coffee.jpg' %}" data-lightbox-caption="Warm latte art poured fresh — Coffee">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/real-hot-coffee.jpg' %}" alt="Latte art cappuccino" loading="lazy">
+        <div class="polaroid-caption">morning latte art</div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/hero-cafe-table.jpg' %}" data-lightbox-caption="Croissants, coffee & Diet Coke — Café Table">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/hero-cafe-table.jpg' %}" alt="Café table with croissant and Diet Coke" loading="lazy">
+        <div class="polaroid-caption">a pause at the table</div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/real-iced-latte.jpg' %}" data-lightbox-caption="Iced cloud latte — Cold Beverages">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/real-iced-latte.jpg' %}" alt="Iced latte in ribbed glass" loading="lazy">
+        <div class="polaroid-caption">chilled afternoon pour</div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/menu-cold-drinks.jpg' %}" data-lightbox-caption="Iced coffee & Diet Coke — Beverages">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/menu-cold-drinks.jpg' %}" alt="Iced coffee and Diet Coke can" loading="lazy">
+        <div class="polaroid-caption">ice cold classics</div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/products/dessert-tiramisu.jpg' %}" data-lightbox-caption="Tiramisu & sweet bakes — Desserts">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/products/dessert-tiramisu.jpg' %}" alt="Tiramisu dessert" loading="lazy">
+        <div class="polaroid-caption">a sweet afternoon slice</div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/products/pizza-food.jpg' %}" data-lightbox-caption="Artisanal flatbreads & plates — Food">
+        <div class="polaroid-tape" aria-hidden="true"></div>
+        <img src="{% static 'images/products/pizza-food.jpg' %}" alt="Artisanal café pizza" loading="lazy">
+        <div class="polaroid-caption">fresh from the kitchen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Accessible Lightbox -->
+<div id="gallery-lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Gallery Image Preview" aria-hidden="true">
+  <div class="lightbox-content">
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption" class="polaroid-caption" style="margin-bottom:14px;"></p>
+    <button type="button" id="lightbox-close" class="btn btn-primary btn-sm">Close (Esc)</button>
+  </div>
+</div>
+{% endblock %}

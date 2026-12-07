@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="कॉफी Gallery">
+  <rect width="400" height="280" fill="#291B15"/>
+  <rect x="32" y="32" width="336" height="216" fill="none" stroke="#B98B60" stroke-width="1.5"/>
+  <text x="200" y="138" text-anchor="middle" font-family="serif" font-size="38" fill="#F5EBDD">कॉफी</text>
+  <text x="200" y="172" text-anchor="middle" font-family="serif" font-style="italic" font-size="16" fill="#B98B60">Brewed for the pause.</text>
+</svg>

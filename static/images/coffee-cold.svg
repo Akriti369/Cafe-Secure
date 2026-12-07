@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Cold Coffee">
+  <rect width="400" height="280" fill="#F5EBDD"/>
+  <rect x="155" y="70" width="90" height="150" rx="8" fill="#FFF8EF" stroke="#291B15" stroke-width="2"/>
+  <rect x="160" y="95" width="80" height="120" rx="4" fill="#79513B"/>
+  <rect x="172" y="105" width="24" height="24" rx="4" fill="#F5EBDD" opacity="0.7" transform="rotate(12 184 117)"/>
+  <rect x="204" y="112" width="22" height="22" rx="4" fill="#F5EBDD" opacity="0.6" transform="rotate(-10 215 123)"/>
+  <line x1="215" y1="35" x2="195" y2="185" stroke="#702F39" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Hand-drawn green leaf">
+  <path d="M18 80 Q24 24 82 18 Q76 74 18 80 Z" fill="#A4B985" stroke="#174F43" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M18 80 Q48 48 82 18" stroke="#174F43" stroke-width="2.2" fill="none"/>
+  <path d="M38 60 L34 44 M52 46 L48 32 M44 54 L62 56" stroke="#174F43" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+</svg>

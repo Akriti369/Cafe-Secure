@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" role="img" aria-label="कॉफी Illustrated Cup">
+  <ellipse cx="195" cy="205" rx="155" ry="130" fill="#F9D5DA" transform="rotate(-10 195 205)"/>
+  <ellipse cx="190" cy="316" rx="76" ry="12" fill="#E9B8C0" opacity="0.6"/>
+  <!-- Lid -->
+  <rect x="122" y="70" width="136" height="22" rx="10" fill="#FFF8F4" stroke="#7C4D2F" stroke-width="3"/>
+  <rect x="138" y="54" width="104" height="18" rx="8" fill="#F9D5DA" stroke="#7C4D2F" stroke-width="3"/>
+  <!-- Cup Body -->
+  <path d="M132 92 L248 92 L232 304 C230 314, 150 314, 148 304 Z" fill="#FFFDF9" stroke="#7C4D2F" stroke-width="3"/>
+  <!-- Pink Sleeve -->
+  <path d="M136 144 L244 144 L237 254 L143 254 Z" fill="#F9D5DA" stroke="#7C4D2F" stroke-width="3"/>
+  <!-- Coffee Beans on Sleeve -->
+  <circle cx="190" cy="190" r="28" fill="#FFFDF9" stroke="#7C4D2F" stroke-width="2.5"/>
+  <ellipse cx="182" cy="190" rx="8" ry="13" fill="#7C4D2F" transform="rotate(-15 182 190)"/>
+  <ellipse cx="198" cy="190" rx="8" ry="13" fill="#7C4D2F" transform="rotate(15 198 190)"/>
+  <text x="190" y="242" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="#17483F">कॉफी</text>
+  <!-- Cute Sparkle Lines -->
+  <path d="M168 38 L164 22 M190 34 L190 16 M212 38 L216 22" stroke="#7C4D2F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 185 L86 180 M106 210 L88 214 M276 185 L294 180 M274 210 L292 214" stroke="#7C4D2F" stroke-width="3" stroke-linecap="round"/>
+</svg>

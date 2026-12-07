@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="Creamy pasta bowl">
+  <path d="M22 54 C22 82, 98 82, 98 54 Z" fill="#FFFDF9" stroke="#174F43" stroke-width="2.6"/>
+  <path d="M30 52 Q45 34 60 48 T90 52" stroke="#F2B138" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="52" cy="44" r="4" fill="#C65D0A"/>
+  <circle cx="68" cy="46" r="4" fill="#A4B985"/>
+</svg>

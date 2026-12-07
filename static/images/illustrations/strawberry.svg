@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" role="img" aria-label="Hand-drawn strawberry">
+  <path d="M50 96 C24 82, 16 44, 34 32 C44 26, 56 26, 66 32 C84 44, 76 82, 50 96 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.8"/>
+  <path d="M32 30 Q42 14 50 26 Q58 14 68 30 Q56 36 50 32 Q44 36 32 30 Z" fill="#A4B985" stroke="#174F43" stroke-width="2.2"/>
+  <circle cx="40" cy="52" r="2" fill="#FFF6EB"/><circle cx="58" cy="50" r="2" fill="#FFF6EB"/>
+  <circle cx="49" cy="64" r="2" fill="#FFF6EB"/><circle cx="38" cy="70" r="2" fill="#FFF6EB"/>
+  <circle cx="60" cy="72" r="2" fill="#FFF6EB"/><circle cx="50" cy="82" r="2" fill="#FFF6EB"/>
+</svg>

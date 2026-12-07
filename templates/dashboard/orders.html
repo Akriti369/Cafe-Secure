@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Order Queue</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Code</th><th>Customer</th><th>Type</th><th>Payment</th><th>Total</th><th>Status</th><th>Update</th></tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td><strong>{{ o.order_code }}</strong></td>
+      <td>{{ o.customer_name }}</td>
+      <td>{{ o.get_order_type_display }}</td>
+      <td>{{ o.get_payment_method_display }}</td>
+      <td>₹{{ o.total_rupees|floatformat:2 }}</td>
+      <td>{{ o.get_status_display }}</td>
+      <td>
+        {% if request.user.role != "AUDITOR" %}
+        <form method="post" action="{% url 'dashboard:order_status' o.order_code %}" style="display:flex;gap:6px;">
+          {% csrf_token %}
+          <select name="status" class="form-input" style="padding:4px 8px;">
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PREPARING">Preparing</option>
+            <option value="READY">Ready</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Set</button>
+        </form>
+        {% else %}
+        <span>Read-only</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No orders found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

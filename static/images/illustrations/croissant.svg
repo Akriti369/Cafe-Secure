@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" role="img" aria-label="Hand-drawn croissant">
+  <path d="M22 58 C18 38, 40 22, 60 22 C80 22, 102 38, 98 58 C88 64, 78 60, 74 54 C66 60, 54 60, 46 54 C42 60, 32 64, 22 58 Z" fill="#E39D54" stroke="#54352E" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M46 25 L46 54 M74 25 L74 54 M60 22 L60 58" stroke="#54352E" stroke-width="2" fill="none"/>
+</svg>

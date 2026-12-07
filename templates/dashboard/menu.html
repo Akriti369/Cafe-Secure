@@ -1,0 +1,30 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Menu &amp; Pricing Management</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Category</th><th>Item</th><th>Price (₹)</th><th>Available</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.category.name }}</td>
+      <td><strong>{{ item.name }}</strong></td>
+      {% if request.user.role == "SUPER_ADMIN" or request.user.role == "MANAGER" %}
+      <form method="post" action="{% url 'dashboard:menu_update' item.id %}">
+        {% csrf_token %}
+        <td><input type="number" step="0.01" name="price_rupees" value="{{ item.price_rupees|floatformat:2 }}" class="form-input" style="width:110px;"></td>
+        <td><input type="checkbox" name="is_available" {% if item.is_available %}checked{% endif %}></td>
+        <td><button type="submit" class="btn btn-primary btn-sm">Save</button></td>
+      </form>
+      {% else %}
+      <td>₹{{ item.price_rupees|floatformat:2 }}</td>
+      <td>{{ item.is_available|yesno:"Yes,No" }}</td>
+      <td>Read-only</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

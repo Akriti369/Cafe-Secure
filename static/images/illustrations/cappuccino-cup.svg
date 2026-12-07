@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="Cute ceramic cappuccino mug">
+  <defs>
+    <linearGradient id="mugBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="65%" stop-color="#FFF6EE"/>
+      <stop offset="100%" stop-color="#F6D8DF"/>
+    </linearGradient>
+    <radialGradient id="crema" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#9F674E"/>
+      <stop offset="65%" stop-color="#6E4333"/>
+      <stop offset="100%" stop-color="#4A2A20"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Scalloped pastel pink saucer -->
+  <ellipse cx="60" cy="81" rx="45" ry="9.5" fill="#F8C3CC" stroke="#54352E" stroke-width="2.4"/>
+  <ellipse cx="60" cy="79" rx="32" ry="4.5" fill="#F4AEBC" opacity="0.55"/>
+
+  <!-- Cute Ceramic Mug Body & Handle -->
+  <path d="M90 46 C106 46, 106 67, 88 67" fill="none" stroke="#54352E" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M28 40 C28 71, 42 79, 60 79 C78 79, 92 71, 92 40 Z" fill="url(#mugBody)" stroke="#54352E" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M36 48 L38 66" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Rich Coffee Crema + Latte Art Heart -->
+  <ellipse cx="60" cy="40" rx="32" ry="8.5" fill="url(#crema)" stroke="#54352E" stroke-width="2.2"/>
+  <path d="M60 44 C55 41, 51 38, 54 36 C56 34.5, 59 36, 60 37.5 C61 36, 64 34.5, 66 36 C69 38, 65 41, 60 44 Z" fill="#FFF6EB"/>
+
+  <!-- Cute Kawaii Face on Mug -->
+  <circle cx="48" cy="57" r="2.1" fill="#54352E"/>
+  <circle cx="72" cy="57" r="2.1" fill="#54352E"/>
+  <ellipse cx="43" cy="61" rx="3.8" ry="2.1" fill="#F8C3CC"/>
+  <ellipse cx="77" cy="61" rx="3.8" ry="2.1" fill="#F8C3CC"/>
+  <path d="M56 60 Q60 64 64 60" stroke="#54352E" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+
+  <!-- Warm Curling Steam -->
+  <path d="M47 25 Q43 16 50 9" stroke="#C98191" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M60 23 Q64 13 58 6" stroke="#C98191" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M73 25 Q77 16 70 9" stroke="#C98191" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>

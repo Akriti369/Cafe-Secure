@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section id="hero-stage" class="hero-illustrated-stage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+
+  <img src="{% static 'images/illustrations/leaf.svg' %}" width="84" height="84" class="edge-doodle doodle-leaf" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/strawberry.svg' %}" width="82" height="90" class="edge-doodle doodle-strawberry" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/croissant.svg' %}" width="98" height="74" class="edge-doodle doodle-croissant" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/fried-egg.svg' %}" width="102" height="84" class="edge-doodle doodle-egg" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/tomato.svg' %}" width="86" height="86" class="edge-doodle doodle-tomato" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/mushroom.svg' %}" width="84" height="84" class="edge-doodle doodle-mushroom" alt="" aria-hidden="true">
+
+  <div class="container hero-grid">
+    <div>
+      <span class="handwritten-note">✦ take a slow sip at {{ CAFE.location_name }}</span>
+      <div class="hero-brand-wrap">
+        <h1 class="brand-hindi hero-brand-display">{{ CAFE.name }}</h1>
+      </div>
+      <div>
+        <p class="brushstroke-tagline">{{ CAFE.tagline }}</p>
+      </div>
+      <p class="hero-lead">
+        Coffee, good food, chilled Diet Coke and a cozy corner at {{ CAFE.location_name }} to slow down.
+      </p>
+      <div class="hero-ctas">
+        <a href="{% url 'menu:list' %}" class="btn btn-primary">Explore Menu →</a>
+        <a href="{% url 'reservations:home' %}" class="btn btn-secondary">Reserve a Table</a>
+      </div>
+    </div>
+
+    <div class="hero-cup-stage">
+      <div class="hero-pink-blob" aria-hidden="true"></div>
+
+      <img id="hero-beans-float" src="{% static 'images/illustrations/coffee-beans.svg' %}?v=11" class="hero-beans-float" width="110" height="92" alt="Roasted coffee beans">
+
+      <div id="hero-cup-group" class="hero-cup-group">
+        <img id="hero-cup-lid" src="{% static 'images/illustrations/cup-lid.svg' %}?v=11" class="hero-cup-lid" width="240" height="74" alt="" aria-hidden="true">
+        <img src="{% static 'images/illustrations/cup-body.svg' %}?v=11" class="hero-cup-body" width="240" height="268" alt="Illustrated pink कॉफी takeaway cup">
+      </div>
+
+      <img id="hero-diet-coke" src="{% static 'images/illustrations/diet-coke-can.svg' %}?v=11" class="hero-diet-coke" width="82" height="128" alt="Chilled Diet Coke can">
+    </div>
+  </div>
+</section>
+
+<svg class="wave-sep" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--pink-soft);">
+  <path d="M0,24 C240,54 480,0 720,24 C960,48 1200,6 1440,26 L1440,54 L0,54 Z" fill="#FFF6EB"/>
+</svg>
+
+<section class="favorites-section">
+  <div class="container">
+    <div class="sparkle-heading">
+      <div class="sparkle-title-wrap">
+        <span style="color:var(--dusty-rose);font-weight:700;">＼ | ／</span>
+        <h2 class="editorial-title">Our Favorites</h2>
+        <span style="color:var(--dusty-rose);font-weight:700;">＼ | ／</span>
+      </div>
+      <p class="sparkle-sub">A little taste of what makes us special.</p>
+    </div>
+
+    <div class="favorites-carousel-wrap">
+      <button type="button" id="fav-prev-btn" class="carousel-arrow" aria-label="Previous favorites">‹</button>
+
+      <div id="favorites-track" class="favorites-track">
+        <article class="favorite-photo-card">
+          <a href="{% url 'menu:list' %}?category=hot-coffee">
+            <img src="{% static 'images/real-hot-coffee.jpg' %}" alt="Cappuccino with latte art" loading="lazy">
+          </a>
+          <div class="favorite-photo-meta">
+            <div>
+              <strong style="color:var(--forest);display:block;">Artisan Cappuccino</strong>
+              <span style="font-size:0.8rem;color:var(--chocolate);">Hot Coffee</span>
+            </div>
+            <strong class="menu-entry-price">₹210</strong>
+          </div>
+        </article>
+
+        <article class="favorite-photo-card">
+          <a href="{% url 'menu:list' %}?category=cafe-food">
+            <img src="{% static 'images/hero-cafe-table.jpg' %}" alt="Brunch platter with croissant and Diet Coke" loading="lazy">
+          </a>
+          <div class="favorite-photo-meta">
+            <div>
+              <strong style="color:var(--forest);display:block;">Brunch &amp; Bakery</strong>
+              <span style="font-size:0.8rem;color:var(--chocolate);">Pizza, Croissants &amp; Diet Coke</span>
+            </div>
+            <strong class="menu-entry-price">₹170+</strong>
+          </div>
+        </article>
+
+        <article class="favorite-photo-card">
+          <a href="{% url 'menu:list' %}?category=cold-coffee">
+            <img src="{% static 'images/real-iced-latte.jpg' %}" alt="Iced Cloud Latte" loading="lazy">
+          </a>
+          <div class="favorite-photo-meta">
+            <div>
+              <strong style="color:var(--forest);display:block;">Iced Cloud Latte</strong>
+              <span style="font-size:0.8rem;color:var(--chocolate);">Cold Coffee</span>
+            </div>
+            <strong class="menu-entry-price">₹240</strong>
+          </div>
+        </article>
+
+        {% for item in featured_items|slice:":3" %}
+        <article class="favorite-photo-card is-hidden">
+          <a href="{% url 'menu:detail' item.slug %}">
+            <img src="{% static item.image_path %}" alt="{{ item.name }}">
+          </a>
+          <div class="favorite-photo-meta">
+            <div>
+              <strong style="color:var(--forest);display:block;">{{ item.name }}</strong>
+              <span style="font-size:0.8rem;color:var(--chocolate);">{{ item.category.name }}</span>
+            </div>
+            <strong class="menu-entry-price">₹{{ item.price_rupees|floatformat:0 }}</strong>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <button type="button" id="fav-next-btn" class="carousel-arrow" aria-label="Next favorites">›</button>
+    </div>
+
+    <div class="carousel-dots" aria-hidden="true">
+      <span class="carousel-dot active"></span>
+      <span class="carousel-dot"></span>
+      <span class="carousel-dot"></span>
+    </div>
+  </div>
+</section>
+
+<svg class="wave-sep" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--ivory);">
+  <path d="M0,26 C320,54 640,0 960,26 C1180,44 1340,12 1440,24 L1440,54 L0,54 Z" fill="#F8C3CC"/>
+</svg>
+
+<section class="pink-band" id="cafe-highlights">
+  <div class="container">
+    <div class="features-4-grid" role="tablist" aria-label="Café Highlights">
+      <button type="button" class="feature-icon-item is-active" data-highlight="brews" data-note="Single-origin espresso, velvety cappuccinos & slow-steeped cold brews pulled fresh all day." data-cta-label="Browse Coffee →" data-cta-url="{% url 'menu:list' %}?category=hot-coffee" aria-selected="true">
+        <img src="{% static 'images/illustrations/cappuccino-cup.svg' %}?v=11" width="54" height="46" alt="" aria-hidden="true">
+        <h3>Fresh Brews</h3>
+        <p>Premium coffee, made daily</p>
+      </button>
+      <button type="button" class="feature-icon-item" data-highlight="bites" data-note="Stone-baked pizzas, loaded fries, grilled sandwiches & warm café plates made to order." data-cta-label="Explore Food →" data-cta-url="{% url 'menu:list' %}?category=cafe-food" aria-selected="false">
+        <img src="{% static 'images/illustrations/burger.svg' %}" width="54" height="46" alt="" aria-hidden="true">
+        <h3>Tasty Bites</h3>
+        <p>From brunch to comfort meals</p>
+      </button>
+      <button type="button" class="feature-icon-item" data-highlight="ingredients" data-note="Handpicked local produce, real cocoa, artisanal syrups & zero shortcuts in every recipe." data-cta-label="Read Our Story →" data-cta-url="{% url 'core:about' %}" aria-selected="false">
+        <img src="{% static 'images/illustrations/leaf.svg' %}" width="46" height="46" alt="" aria-hidden="true">
+        <h3>Quality Ingredients</h3>
+        <p>Fresh, local &amp; seasonal</p>
+      </button>
+      <button type="button" class="feature-icon-item" data-highlight="ambience" data-note="Sunlit corners, mellow playlists & unhurried tables waiting for you at 36 Mall." data-cta-label="Reserve a Table →" data-cta-url="{% url 'reservations:home' %}" aria-selected="false">
+        <img src="{% static 'images/illustrations/strawberry.svg' %}" width="44" height="48" alt="" aria-hidden="true">
+        <h3>Cozy Ambience</h3>
+        <p>A perfect spot to relax, work or catch up</p>
+      </button>
+    </div>
+
+    <div id="highlight-spotlight" class="highlight-spotlight" aria-live="polite">
+      <p id="highlight-spotlight-note" class="highlight-spotlight-note">Single-origin espresso, velvety cappuccinos &amp; slow-steeped cold brews pulled fresh all day.</p>
+      <a id="highlight-spotlight-cta" href="{% url 'menu:list' %}?category=hot-coffee" class="btn btn-primary btn-sm">Browse Coffee →</a>
+    </div>
+  </div>
+</section>
+
+<svg class="wave-sep" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--pink);">
+  <path d="M0,24 C300,0 600,52 960,22 C1200,2 1350,32 1440,20 L1440,54 L0,54 Z" fill="#FFF6EB"/>
+</svg>
+
+<section class="explore-menu-section">
+  <div class="container">
+    <div class="sparkle-heading">
+      <div class="sparkle-title-wrap">
+        <span style="color:var(--dusty-rose);font-weight:700;">＼ | ／</span>
+        <h2 class="editorial-title">Explore Our Menu</h2>
+        <span style="color:var(--dusty-rose);font-weight:700;">＼ | ／</span>
+      </div>
+    </div>
+
+    <div class="explore-8-grid">
+      <a href="{% url 'menu:list' %}?category=hot-coffee" class="explore-tile">
+        <img src="{% static 'images/illustrations/cappuccino-cup.svg' %}" width="74" height="62" alt="Hot Coffee">
+        <span>Hot Coffee</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=cold-coffee" class="explore-tile">
+        <img src="{% static 'images/illustrations/iced-coffee.svg' %}" width="66" height="74" alt="Cold Coffee">
+        <span>Cold Coffee</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=tea-and-non-coffee" class="explore-tile">
+        <img src="{% static 'images/illustrations/matcha-latte.svg' %}" width="66" height="74" alt="Tea & Non-Coffee">
+        <span>Beverages</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=soft-drinks" class="explore-tile">
+        <img src="{% static 'images/illustrations/diet-coke-can.svg' %}" width="56" height="74" alt="Soft Drinks">
+        <span>Soft Drinks</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=mocktails-and-refreshers" class="explore-tile">
+        <img src="{% static 'images/illustrations/sandwich.svg' %}" width="74" height="64" alt="Mocktails & Brunch">
+        <span>Coolers &amp; Brunch</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=shakes-and-smoothies" class="explore-tile">
+        <img src="{% static 'images/illustrations/french-fries.svg' %}" width="64" height="72" alt="Shakes & Snacks">
+        <span>Shakes &amp; Snacks</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=cafe-food" class="explore-tile">
+        <img src="{% static 'images/illustrations/pizza-slice.svg' %}" width="72" height="72" alt="Mains">
+        <span>Mains</span>
+      </a>
+      <a href="{% url 'menu:list' %}?category=desserts-and-bakery" class="explore-tile">
+        <img src="{% static 'images/illustrations/cheesecake.svg' %}" width="72" height="66" alt="Desserts">
+        <span>Desserts</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-pink-soft">
+  <div class="container editorial-split">
+    <div style="text-align:center;">
+      <img src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" style="max-width:100%;height:auto;" alt="Illustrated café table with two chairs, coffee cups, plant and hanging lamp">
+    </div>
+    <div>
+      <span class="handwritten-note">✦ save your favorite corner</span>
+      <h2 class="editorial-title" style="font-size:clamp(2rem, 4vw, 2.9rem);margin:8px 0 14px;">
+        A little corner, just for you.
+      </h2>
+      <p style="color:var(--chocolate);margin-bottom:24px;">
+        Make time for good food, good company and a little pause at {{ CAFE.location_name }}. Reserve your table in seconds without creating an account.
+      </p>
+      <a href="{% url 'reservations:home' %}" class="btn btn-primary">Reserve a Table</a>
+    </div>
+  </div>
+</section>
+
+<svg class="wave-sep" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true" style="background:var(--pink-soft);">
+  <path d="M0,24 C280,54 680,2 1020,28 C1240,44 1360,18 1440,24 L1440,54 L0,54 Z" fill="#F8C3CC"/>
+</svg>
+
+<section class="info-diamond-band">
+  <img src="{% static 'images/illustrations/fried-egg.svg' %}" width="92" height="76" class="visit-doodle visit-doodle-egg" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/croissant.svg' %}" width="88" height="66" class="visit-doodle visit-doodle-croissant" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/coffee-beans.svg' %}?v=11" width="66" height="56" class="visit-doodle visit-doodle-beans" alt="" aria-hidden="true">
+  <img src="{% static 'images/illustrations/strawberry.svg' %}" width="62" height="68" class="visit-doodle visit-doodle-berry" alt="" aria-hidden="true">
+
+  <div class="container">
+    <div class="visit-heading-wrap">
+      <span class="handwritten-note">✦ come say hi at {{ CAFE.location_name }}</span>
+      <h2 class="editorial-title visit-title">Visit Us</h2>
+    </div>
+
+    <div class="info-3-grid">
+      <div>
+        <div class="terracotta-pill-box">
+          <div class="pill-head-row">
+            <img src="{% static 'images/illustrations/location-pin.svg' %}" width="28" height="34" alt="" aria-hidden="true">
+            <strong>{{ CAFE.location_name }}</strong>
+          </div>
+          <div class="pill-body-line">{{ CAFE.address }}</div>
+          <div class="pill-sub-line">{{ CAFE.city }}</div>
+          <div class="pill-cta-row">
+            <a href="{{ CAFE.directions_url }}" target="_blank" rel="noopener noreferrer" class="pill-link">Get Directions →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hours-diamond-wrap">
+        <div class="hours-diamond">
+          <div class="hours-diamond-inner">
+            <h3>hours</h3>
+            <p><strong>DAILY</strong><br>{{ CAFE.opening_hours }}</p>
+            <p class="hours-book-row"><a href="{% url 'reservations:home' %}" class="hours-book-link">Book a Table →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="terracotta-pill-box">
+          <div class="pill-head-row">
+            <img src="{% static 'images/illustrations/telephone.svg' %}" width="28" height="26" alt="" aria-hidden="true">
+            <strong>{{ CAFE.contact_phone }}</strong>
+          </div>
+          <div class="pill-contact-row">
+            <img src="{% static 'images/illustrations/envelope.svg' %}" width="26" height="22" alt="" aria-hidden="true">
+            <span>{{ CAFE.contact_email }}</span>
+          </div>
+          <div class="pill-sub-line">Dine-in · Takeaway · Table Bookings</div>
+          <div class="pill-cta-row">
+            <a href="{% url 'core:contact' %}" class="pill-link">Send a Message →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+<script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}" defer></script>
+<script src="{% static 'js/hero-scroll.js' %}?v=8" defer></script>
+{% endblock %}

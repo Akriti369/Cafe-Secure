@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Café Food">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAF9F7"/><stop offset="100%" stop-color="#EAF4FF"/></linearGradient>
+  </defs>
+  <rect width="400" height="280" fill="url(#fbg)"/>
+  <circle cx="80" cy="64" r="42" fill="#DCEEFF" opacity="0.65"/>
+  <ellipse cx="200" cy="154" rx="110" ry="86" fill="#CFE6FF" opacity="0.45"/>
+  <circle cx="200" cy="144" r="88" fill="#FFFFFF" stroke="#DCEEFF" stroke-width="3"/>
+  <circle cx="200" cy="144" r="68" fill="#F3E7DA" stroke="#D9B99B" stroke-width="3"/>
+  <path d="M200 76 V212 M132 144 H268" stroke="#FAF9F7" stroke-width="2.5"/>
+  <circle cx="176" cy="122" r="10" fill="#D97B66"/>
+  <circle cx="222" cy="126" r="10" fill="#D97B66"/>
+  <circle cx="178" cy="166" r="10" fill="#D97B66"/>
+  <circle cx="224" cy="162" r="10" fill="#D97B66"/>
+  <ellipse cx="195" cy="138" rx="8" ry="4" fill="#6E9E6E" transform="rotate(25 195 138)"/>
+  <ellipse cx="208" cy="155" rx="8" ry="4" fill="#6E9E6E" transform="rotate(-25 208 155)"/>
+  <circle cx="298" cy="212" r="18" fill="#FFFFFF" stroke="#DCEEFF" stroke-width="2"/>
+  <ellipse cx="298" cy="212" rx="10" ry="6" fill="#8B5E3C"/>
+</svg>

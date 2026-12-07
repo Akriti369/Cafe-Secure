@@ -1,0 +1,26 @@
+# Core Framework (Django 5.2 LTS)
+Django==5.2.20
+
+# Password Hashing (Argon2id)
+argon2-cffi==23.1.0
+
+# Database & Cache (PostgreSQL + Redis)
+psycopg[binary]==3.3.9
+redis==5.2.1
+packaging==24.2
+
+# Production WSGI & Static Files
+gunicorn==23.0.0
+whitenoise==6.9.0
+
+# Payment Integration
+razorpay==1.4.2
+setuptools==75.8.2
+
+# MFA, JWT & Encryption at Rest
+pyotp==2.9.0
+PyJWT[crypto]==2.10.1
+cryptography==44.0.2
+
+# HTTP Client (Turnstile & Razorpay API)
+requests==2.32.3

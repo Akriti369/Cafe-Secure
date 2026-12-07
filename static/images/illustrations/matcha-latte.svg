@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-label="Matcha latte">
+  <path d="M28 32 L72 32 L66 106 L34 106 Z" fill="#FFFDF9" stroke="#174F43" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M31 50 L69 50 L64 103 L36 103 Z" fill="#A4B985"/>
+  <rect x="38" y="56" width="12" height="12" rx="2" fill="#FFF6EB" opacity="0.8"/>
+  <line x1="58" y1="12" x2="48" y2="90" stroke="#C98191" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

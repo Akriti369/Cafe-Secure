@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="Hand-drawn burger">
+  <path d="M22 46 C22 22, 98 22, 98 46 Z" fill="#E39D54" stroke="#54352E" stroke-width="2.6"/>
+  <path d="M20 52 Q35 46 50 52 T80 52 T100 52" stroke="#A4B985" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <rect x="22" y="56" width="76" height="12" rx="6" fill="#54352E"/>
+  <path d="M24 72 L96 72 C96 84, 24 84, 24 72 Z" fill="#E39D54" stroke="#54352E" stroke-width="2.6"/>
+  <circle cx="44" cy="34" r="2" fill="#FFF6EB"/><circle cx="62" cy="30" r="2" fill="#FFF6EB"/><circle cx="78" cy="36" r="2" fill="#FFF6EB"/>
+</svg>

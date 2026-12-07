@@ -1,0 +1,27 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:12px;">Administrative Audit Logs</h2>
+<table class="data-table" style="margin-bottom:32px;">
+  <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Correlation ID</th></tr></thead>
+  <tbody>
+    {% for a in audits %}
+    <tr><td>{{ a.created_at }}</td><td>{{ a.actor_username|default:"system" }}</td><td>{{ a.action }}</td><td>{{ a.target_type }}:{{ a.target_id }}</td><td>{{ a.correlation_id }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">No audit entries yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:12px;">Security Events</h2>
+<table class="data-table">
+  <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>Path</th><th>Correlation ID</th></tr></thead>
+  <tbody>
+    {% for e in events %}
+    <tr><td>{{ e.created_at }}</td><td>{{ e.severity }}</td><td>{{ e.event_type }}</td><td>{{ e.path }}</td><td>{{ e.correlation_id }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">No security events recorded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

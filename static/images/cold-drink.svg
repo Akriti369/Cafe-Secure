@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Cold Drink">
+  <rect width="400" height="280" fill="#F5EBDD"/>
+  <rect x="165" y="75" width="70" height="140" rx="10" fill="#291B15"/>
+  <rect x="165" y="115" width="70" height="20" fill="#B98B60"/>
+</svg>

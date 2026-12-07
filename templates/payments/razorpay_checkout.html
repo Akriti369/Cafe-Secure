@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Complete Payment — {{ order.order_code }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:600px;">
+    <span class="eyebrow">Razorpay Hosted Checkout (Test Mode)</span>
+    <h1 class="editorial-title" style="font-size:2.5rem;margin:8px 0 18px;">Complete Your Payment</h1>
+    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
+      <p><strong>Order Code:</strong> {{ order.order_code }}</p>
+      <p><strong>Total Amount:</strong> ₹{{ order.total_rupees|floatformat:2 }}</p>
+      <div
+        id="rzp-config"
+        data-key="{{ razorpay_key_id }}"
+        data-amount="{{ order.total_paise }}"
+        data-name="{{ CAFE.name }}"
+        data-order-code="{{ order.order_code }}"
+        data-rp-order-id="{{ payment.razorpay_order_id }}"
+        data-track-url="{% url 'orders:track' tracking_token %}"
+      ></div>
+      <button type="button" id="rzp-pay-btn" class="btn btn-primary">Pay Securely with Razorpay</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/razorpay-checkout.js' %}" defer></script>
+{% endblock %}

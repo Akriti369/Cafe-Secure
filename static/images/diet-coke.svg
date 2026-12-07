@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Diet Coke">
+  <rect width="400" height="280" fill="#F5EBDD"/>
+  <ellipse cx="200" cy="222" rx="46" ry="10" fill="#D8C3AA"/>
+  <rect x="164" y="66" width="72" height="154" rx="12" fill="#E4E4E8" stroke="#291B15" stroke-width="2"/>
+  <rect x="164" y="112" width="72" height="22" fill="#702F39"/>
+  <text x="200" y="156" text-anchor="middle" font-family="serif" font-size="14" font-weight="bold" fill="#291B15">DIET COKE</text>
+</svg>

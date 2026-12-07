@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="hero-subpage">
+  <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
+  <div class="container editorial-split">
+    <div>
+      <span class="handwritten-note">✦ we'd love to hear from you</span>
+      <h1 class="editorial-title" style="font-size:clamp(2.3rem, 4.5vw, 3.4rem);margin:8px 0 16px;">
+        Let's talk over coffee.
+      </h1>
+      <p style="color:var(--chocolate);margin-bottom:24px;">
+        Reach us directly using the details below, or book a table anytime through our reservation calendar.
+      </p>
+      <div style="display:flex;gap:20px;align-items:center;">
+        <img src="{% static 'images/illustrations/telephone.svg' %}" width="78" height="72" alt="" aria-hidden="true">
+        <img src="{% static 'images/illustrations/envelope.svg' %}" width="78" height="58" alt="" aria-hidden="true">
+        <img src="{% static 'images/illustrations/cappuccino-cup.svg' %}" width="74" height="62" alt="" aria-hidden="true">
+      </div>
+    </div>
+
+    <div class="form-card" style="background:var(--pink-soft);">
+      <span class="eyebrow" style="background:var(--white);margin-bottom:14px;">{{ CAFE.location_name }}</span>
+      <p><strong>Address:</strong> {{ CAFE.address }} ({{ CAFE.city }})</p>
+      <p><strong>Opening Hours:</strong> {{ CAFE.opening_hours }}</p>
+      <p><strong>Telephone:</strong> {{ CAFE.contact_phone }}</p>
+      <p><strong>Email:</strong> {{ CAFE.contact_email }}</p>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'reservations:home' %}" class="btn btn-primary">Reserve a Table</a>
+        <a href="{% url 'menu:list' %}" class="btn btn-outline">Browse Menu</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

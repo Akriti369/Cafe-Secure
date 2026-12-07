@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 110" preserveAspectRatio="none">
+  <defs>
+    <pattern id="pinkCheck" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect width="44" height="44" fill="#FFF6EB"/>
+      <rect x="0" y="0" width="22" height="22" fill="#F8C3CC"/>
+      <rect x="22" y="22" width="22" height="22" fill="#F8C3CC"/>
+    </pattern>
+  </defs>
+  <path d="M0,0 L1440,0 L1440,74 C1220,104 1020,48 760,78 C520,106 240,52 0,82 Z" fill="url(#pinkCheck)" opacity="0.85"/>
+</svg>

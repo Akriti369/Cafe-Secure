@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}MFA Verification — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px;">
+    <span class="eyebrow">Two-Factor Authentication</span>
+    <h1 class="editorial-title" style="font-size:2.4rem;margin:8px 0 20px;">Verify Identity</h1>
+
+    {% if error_message %}
+    <div class="flash-item" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:mfa_verify' %}" style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_code" class="form-label">Authenticator Code</label>
+        {{ form.code }}
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Verify</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

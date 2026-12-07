@@ -1,0 +1,38 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_body %}
+<div class="form-card" style="max-width:560px;">
+  <span class="eyebrow">Two-Factor Authentication</span>
+  <h2 class="editorial-title" style="font-size:2rem;margin:10px 0 16px;">Enroll Authenticator App (TOTP)</h2>
+
+  {% if enrolled %}
+  <div class="flash-item" style="margin-bottom:18px;">
+    MFA is now active on your staff account. Save these single-use recovery codes in a safe place — they will not be shown again:
+  </div>
+  <ul style="background:var(--ivory);border:1px solid var(--border-blue);border-radius:12px;padding:16px 28px;font-family:monospace;font-size:1rem;">
+    {% for rc in recovery_codes %}
+    <li>{{ rc }}</li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'dashboard:index' %}" class="btn btn-primary" style="margin-top:14px;">Return to Dashboard</a>
+  {% else %}
+  {% if error_message %}
+  <div class="flash-item" role="alert">{{ error_message }}</div>
+  {% endif %}
+  <p style="color:var(--muted);">Add this secret key to Google Authenticator, Microsoft Authenticator, or 1Password, then enter the 6-digit code below to activate MFA.</p>
+  <div style="background:var(--ice-blue);border:1px solid var(--mist-blue);border-radius:12px;padding:14px;margin-bottom:18px;word-break:break-all;">
+    <strong style="display:block;font-size:0.84rem;color:var(--muted);">Manual Setup Key:</strong>
+    <code style="font-size:1.05rem;font-weight:700;">{{ secret_key }}</code>
+  </div>
+
+  <form method="post" action="{% url 'accounts:mfa_setup' %}">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="id_code" class="form-label">Verify 6-Digit Code</label>
+      {{ form.code }}
+    </div>
+    <button type="submit" class="btn btn-primary">Verify &amp; Enable MFA</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

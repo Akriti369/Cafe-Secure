@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100" role="img" aria-label="Golden waffle">
+  <rect x="20" y="24" width="70" height="54" rx="10" fill="#E39D54" stroke="#54352E" stroke-width="2.6"/>
+  <path d="M36 24 V78 M55 24 V78 M74 24 V78 M20 42 H90 M20 60 H90" stroke="#54352E" stroke-width="2"/>
+  <circle cx="55" cy="51" r="10" fill="#F8C3CC"/>
+</svg>

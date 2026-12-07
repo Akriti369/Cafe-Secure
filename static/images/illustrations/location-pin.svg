@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" role="img" aria-label="Hand-drawn location pin">
+  <path d="M40 12 C22 12, 12 26, 14 44 C18 64, 40 88, 40 88 C40 88, 62 64, 66 44 C68 26, 58 12, 40 12 Z" fill="#C65D0A" stroke="#54352E" stroke-width="2.8"/>
+  <circle cx="40" cy="40" r="11" fill="#FFF6EB" stroke="#54352E" stroke-width="2.2"/>
+</svg>

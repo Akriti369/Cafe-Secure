@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 170" role="img" aria-label="Chilled Diet Coke can illustration">
+  <defs>
+    <linearGradient id="canMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F7F8FA"/>
+      <stop offset="32%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#DFE2E8"/>
+      <stop offset="100%" stop-color="#BEC4CF"/>
+    </linearGradient>
+    <linearGradient id="canCrimson" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D94862"/>
+      <stop offset="55%" stop-color="#C82F4B"/>
+      <stop offset="100%" stop-color="#9E1F37"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft shadow -->
+  <ellipse cx="55" cy="154" rx="31" ry="6" fill="#54352E" opacity="0.16"/>
+
+  <!-- Can Body -->
+  <path d="M25 28 L85 28 L88 38 L88 140 C88 148, 82 152, 74 152 L36 152 C28 152, 22 148, 22 140 L22 38 Z" fill="url(#canMetal)" stroke="#54352E" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Metallic Top Rim & Pull Tab -->
+  <ellipse cx="55" cy="27" rx="30" ry="6.5" fill="#E6E8EE" stroke="#54352E" stroke-width="2.4"/>
+  <ellipse cx="55" cy="26.5" rx="22" ry="3.6" fill="#C8CCD4" stroke="#54352E" stroke-width="1.4"/>
+  <ellipse cx="59" cy="26.5" rx="6" ry="2" fill="#9DA3AE"/>
+
+  <!-- Diagonal Crimson / Rose Ribbon Band -->
+  <path d="M22 68 Q55 58 88 68 L88 98 Q55 88 22 98 Z" fill="url(#canCrimson)"/>
+  <path d="M22 68 Q55 58 88 68" stroke="#F8C3CC" stroke-width="1.6" fill="none" opacity="0.8"/>
+  <path d="M22 98 Q55 88 88 98" stroke="#54352E" stroke-width="1.4" fill="none" opacity="0.4"/>
+
+  <!-- Diet Coke Typography -->
+  <text x="55" y="79" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" font-style="italic" font-weight="700" fill="#FFF6EB">Diet</text>
+  <text x="55" y="92" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">Coke</text>
+
+  <!-- Glossy vertical highlight -->
+  <path d="M32 39 L32 58 M32 104 L32 138" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" opacity="0.88"/>
+
+  <!-- Chilled Condensation Droplets -->
+  <circle cx="74" cy="48" r="2.2" fill="#FFFFFF" stroke="#9EA6B4" stroke-width="0.8"/>
+  <circle cx="44" cy="116" r="2.4" fill="#FFFFFF" stroke="#9EA6B4" stroke-width="0.8"/>
+  <circle cx="68" cy="126" r="1.9" fill="#FFFFFF" stroke="#9EA6B4" stroke-width="0.8"/>
+  <circle cx="76" cy="110" r="1.5" fill="#FFFFFF" stroke="#9EA6B4" stroke-width="0.8"/>
+
+  <!-- Cute Fizzy Bubbles -->
+  <circle cx="88" cy="18" r="3.4" fill="#F8C3CC" stroke="#54352E" stroke-width="1.2"/>
+  <circle cx="96" cy="28" r="2.5" fill="#FFF6EB" stroke="#C98191" stroke-width="1.2"/>
+  <circle cx="92" cy="40" r="2" fill="#F8C3CC"/>
+</svg>

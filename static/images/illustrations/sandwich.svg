@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="Grilled sandwich">
+  <path d="M20 68 L60 24 L100 68 Z" fill="#E39D54" stroke="#54352E" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M24 72 L96 72" stroke="#A4B985" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 78 L98 78" stroke="#C65D0A" stroke-width="4" stroke-linecap="round"/>
+</svg>

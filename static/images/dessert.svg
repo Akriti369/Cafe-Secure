@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Desserts and Bakery">
+  <defs>
+    <linearGradient id="dbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EAF4FF"/></linearGradient>
+  </defs>
+  <rect width="400" height="280" fill="url(#dbg)"/>
+  <ellipse cx="200" cy="204" rx="105" ry="18" fill="#DCEEFF"/>
+  <ellipse cx="200" cy="198" rx="95" ry="15" fill="#FFFFFF" stroke="#CFE6FF" stroke-width="2"/>
+  <rect x="140" y="122" width="120" height="72" rx="8" fill="#8B5E3C"/>
+  <rect x="140" y="144" width="120" height="16" fill="#FAF9F7"/>
+  <rect x="140" y="114" width="120" height="12" rx="6" fill="#D9B99B"/>
+  <circle cx="200" cy="102" r="10" fill="#D97B66"/>
+  <ellipse cx="212" cy="96" rx="7" ry="3.5" fill="#6E9E6E" transform="rotate(-20 212 96)"/>
+</svg>

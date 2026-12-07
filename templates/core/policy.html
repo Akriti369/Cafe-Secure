@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ policy_title }} — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:780px;">
+    <span class="eyebrow">Café Policies</span>
+    <h1 class="editorial-title" style="font-size:2.6rem;margin:8px 0 24px;">{{ policy_title }}</h1>
+    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:32px;">
+      {% if policy_type == "privacy" %}
+      <p>{{ CAFE.name }} follows strict data minimization. Guest orders and table reservations collect only your name and contact details necessary to fulfil your visit. No customer accounts or payment card numbers are stored.</p>
+      {% elif policy_type == "terms" %}
+      <p>Menu items, demonstration pricing in INR, and availability are subject to kitchen stock. Orders are confirmed only upon server-side verification.</p>
+      {% else %}
+      <p>Table reservations may be cancelled anytime prior to the slot using your secure cancellation link. For verified online orders, refunds are processed by authorized café staff.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
