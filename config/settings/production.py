@@ -24,6 +24,13 @@ if not _db_url_raw.startswith(("postgres://", "postgresql://")):
     raise ValueError("Production DATABASE_URL must be a PostgreSQL connection string.")
 
 _db_url = urlparse(_db_url_raw)
+_db_options = {
+    "connect_timeout": 5,
+    "sslmode": os.environ.get("DB_SSLMODE", "prefer"),
+}
+if "-pooler." not in _db_url_raw:
+    _db_options["options"] = "-c statement_timeout=10000 -c idle_in_transaction_session_timeout=15000"
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -33,11 +40,7 @@ DATABASES = {
         "HOST": _db_url.hostname,
         "PORT": _db_url.port or 5432,
         "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") else 60,
-        "OPTIONS": {
-            "connect_timeout": 5,
-            "sslmode": os.environ.get("DB_SSLMODE", "prefer"),
-            "options": "-c statement_timeout=10000 -c idle_in_transaction_session_timeout=15000",
-        },
+        "OPTIONS": _db_options,
     }
 }
 
