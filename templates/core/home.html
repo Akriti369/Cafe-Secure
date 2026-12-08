@@ -219,8 +219,11 @@
 
 <section class="section section-pink-soft">
   <div class="container editorial-split">
-    <div style="text-align:center;">
-      <img src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" style="max-width:100%;height:auto;" alt="Illustrated café table with two chairs, coffee cups, plant and hanging lamp">
+    <div class="reservation-arch-wrap">
+      <div class="reservation-photo-arch">
+        <img src="{% static 'images/hero-cafe-table.jpg' %}" alt="Cozy corner table at {{ CAFE.location_name }}" loading="lazy">
+      </div>
+      <div class="reservation-arch-badge">{{ CAFE.location_name }} · Quiet Corner Tables</div>
     </div>
     <div>
       <span class="handwritten-note">✦ save your favorite corner</span>
@@ -240,11 +243,6 @@
 </svg>
 
 <section class="info-diamond-band">
-  <img src="{% static 'images/illustrations/fried-egg.svg' %}" width="92" height="76" class="visit-doodle visit-doodle-egg" alt="" aria-hidden="true">
-  <img src="{% static 'images/illustrations/croissant.svg' %}" width="88" height="66" class="visit-doodle visit-doodle-croissant" alt="" aria-hidden="true">
-  <img src="{% static 'images/illustrations/coffee-beans.svg' %}?v=11" width="66" height="56" class="visit-doodle visit-doodle-beans" alt="" aria-hidden="true">
-  <img src="{% static 'images/illustrations/strawberry.svg' %}" width="62" height="68" class="visit-doodle visit-doodle-berry" alt="" aria-hidden="true">
-
   <div class="container">
     <div class="visit-heading-wrap">
       <span class="handwritten-note">✦ come say hi at {{ CAFE.location_name }}</span>
@@ -255,7 +253,7 @@
       <div>
         <div class="terracotta-pill-box">
           <div class="pill-head-row">
-            <img src="{% static 'images/illustrations/location-pin.svg' %}" width="28" height="34" alt="" aria-hidden="true">
+            <img src="{% static 'images/illustrations/location-pin.svg' %}" width="24" height="30" alt="" aria-hidden="true">
             <strong>{{ CAFE.location_name }}</strong>
           </div>
           <div class="pill-body-line">{{ CAFE.address }}</div>
@@ -279,11 +277,11 @@
       <div>
         <div class="terracotta-pill-box">
           <div class="pill-head-row">
-            <img src="{% static 'images/illustrations/telephone.svg' %}" width="28" height="26" alt="" aria-hidden="true">
+            <img src="{% static 'images/illustrations/telephone.svg' %}" width="24" height="22" alt="" aria-hidden="true">
             <strong>{{ CAFE.contact_phone }}</strong>
           </div>
           <div class="pill-contact-row">
-            <img src="{% static 'images/illustrations/envelope.svg' %}" width="26" height="22" alt="" aria-hidden="true">
+            <img src="{% static 'images/illustrations/envelope.svg' %}" width="22" height="18" alt="" aria-hidden="true">
             <span>{{ CAFE.contact_email }}</span>
           </div>
           <div class="pill-sub-line">Dine-in · Takeaway · Table Bookings</div>
