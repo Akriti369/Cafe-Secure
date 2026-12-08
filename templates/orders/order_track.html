@@ -4,17 +4,38 @@
 
 {% block content %}
 <section class="section">
-  <div class="container" style="max-width:740px;">
-    <span class="eyebrow">Digital Receipt &amp; Live Status</span>
-    <h1 class="editorial-title" style="font-size:2.6rem;margin:8px 0 6px;">Order {{ order.order_code }}</h1>
-    <p style="color:var(--mocha);margin-bottom:24px;">
-      Status: <strong>{{ order.get_status_display }}</strong> · {{ order.get_order_type_display }} · {{ order.get_payment_method_display }}
-    </p>
+  <div class="container receipt-wrap">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+      <div>
+        <span class="eyebrow">Digital Receipt &amp; Live Status</span>
+        <h1 class="editorial-title" style="font-size:2.4rem;margin:6px 0 4px;">Order {{ order.order_code }}</h1>
+      </div>
+      <button type="button" id="print-bill-btn" class="btn btn-primary">Print / Save Bill (PDF)</button>
+    </div>
 
-    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
-      <h2 class="editorial-title" style="font-size:1.6rem;margin-bottom:14px;">Items</h2>
+    <div class="receipt-card" id="printable-bill">
+      <div class="receipt-header">
+        <div>
+          <strong class="brand-hindi" style="font-size:1.6rem;color:var(--forest);">{{ CAFE.name }}</strong>
+          <div style="font-size:0.86rem;color:var(--chocolate);">{{ CAFE.location_name }} · {{ CAFE.address }}</div>
+          <div style="font-size:0.82rem;color:var(--muted);">{{ CAFE.contact_phone }} · {{ CAFE.contact_email }}</div>
+        </div>
+        <div style="text-align:right;font-size:0.86rem;">
+          <div><strong>Bill No:</strong> {{ order.order_code }}</div>
+          <div><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</div>
+          <div><strong>Status:</strong> {{ order.get_status_display }}</div>
+        </div>
+      </div>
+
+      <div class="receipt-meta">
+        <span><strong>Customer:</strong> {{ order.customer_name }}</span>
+        <span><strong>Order Type:</strong> {{ order.get_order_type_display }}</span>
+        <span><strong>Payment:</strong> {{ order.get_payment_method_display }}</span>
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.45rem;margin:16px 0 10px;">Tax Invoice / Bill</h2>
       {% for item in order.items.all %}
-      <div class="bag-line" style="display:flex;justify-content:space-between;">
+      <div class="bag-line receipt-line">
         <div>
           <strong>{{ item.quantity }}x {{ item.item_name }}</strong>
           {% if item.customizations %}
@@ -24,9 +45,12 @@
         <span>₹{{ item.line_total_rupees|floatformat:2 }}</span>
       </div>
       {% endfor %}
-      <p style="display:flex;justify-content:space-between;margin-top:16px;"><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
-      <p style="display:flex;justify-content:space-between;"><span>Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
-      <p style="display:flex;justify-content:space-between;font-size:1.2rem;"><strong>Total</strong><strong>₹{{ order.total_rupees|floatformat:2 }}</strong></p>
+
+      <div class="receipt-totals">
+        <p><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
+        <p><span>GST / Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
+        <p class="receipt-grand"><strong>Grand Total</strong><strong>₹{{ order.total_rupees|floatformat:2 }}</strong></p>
+      </div>
     </div>
   </div>
 </section>

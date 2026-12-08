@@ -3,6 +3,7 @@
 import time
 
 import pyotp
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -20,10 +21,11 @@ User = get_user_model()
 
 @require_http_methods(["GET", "POST"])
 def staff_login_view(request):
-    if request.user.is_authenticated and (
-        not request.user.mfa_enabled or request.session.get("mfa_verified", False)
-    ):
-        return redirect("dashboard:index")
+    if request.user.is_authenticated:
+        if user_mfa_missing := (getattr(settings, "STAFF_MFA_REQUIRED", False) and not request.user.mfa_enabled):
+            return redirect("accounts:mfa_setup")
+        if not request.user.mfa_enabled or request.session.get("mfa_verified", False):
+            return redirect("dashboard:index")
 
     form = StaffLoginForm(request.POST or None)
     error_message = ""
@@ -71,6 +73,8 @@ def staff_login_view(request):
                     )
                     if user.mfa_enabled:
                         return redirect("accounts:mfa_verify")
+                    if getattr(settings, "STAFF_MFA_REQUIRED", False):
+                        return redirect("accounts:mfa_setup")
                     return redirect("dashboard:index")
                 else:
                     if candidate:

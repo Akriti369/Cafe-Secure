@@ -1499,3 +1499,78 @@ textarea:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Printable Bill / Receipt */
+.receipt-wrap {
+  max-width: 760px;
+}
+
+.receipt-card {
+  background: var(--ivory);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(84, 53, 46, 0.25);
+}
+
+.receipt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.9rem;
+  color: var(--chocolate);
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(84, 53, 46, 0.12);
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt-totals {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(84, 53, 46, 0.25);
+}
+
+.receipt-totals p {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+
+.receipt-grand {
+  font-size: 1.2rem;
+  color: var(--forest);
+  margin-top: 10px;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .bag-drawer,
+  .bag-backdrop,
+  .flash-stack,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .receipt-card {
+    border: none;
+    padding: 0;
+  }
+}

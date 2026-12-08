@@ -378,4 +378,12 @@
       });
     });
   }
+
+  // Printable bill button on order receipt
+  const printBillBtn = document.getElementById("print-bill-btn");
+  if (printBillBtn) {
+    printBillBtn.addEventListener("click", function () {
+      window.print();
+    });
+  }
 })();
