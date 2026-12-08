@@ -1464,11 +1464,34 @@ textarea:focus-visible {
 }
 
 @media (max-width: 960px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .hero-illustrated-stage {
+    padding: 40px 0 44px;
+  }
+
   .hero-grid,
   .editorial-split,
   .favorites-track,
   .info-3-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hero-grid {
+    gap: 28px;
+    text-align: center;
+  }
+
+  .hero-ctas {
+    justify-content: center;
+  }
+
+  .hero-lead {
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .features-4-grid,
@@ -1479,6 +1502,32 @@ textarea:focus-visible {
   .feature-icon-item {
     border-right: none;
     border-bottom: 1px solid rgba(84, 53, 46, 0.12);
+    border-radius: 14px;
+  }
+
+  .feature-icon-item:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+
+  .highlight-spotlight {
+    border-radius: 20px;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 18px;
+  }
+
+  .hours-diamond {
+    width: 190px;
+    height: 190px;
+    margin: 46px auto;
+  }
+
+  .hours-diamond-wrap {
+    padding: 0;
+  }
+
+  .terracotta-pill-box {
+    min-height: auto;
   }
 
   .edge-doodle {
@@ -1499,6 +1548,8 @@ textarea:focus-visible {
     flex-direction: column;
     padding: 20px 24px;
     border-bottom: 1px solid rgba(84, 53, 46, 0.14);
+    z-index: 60;
+    box-shadow: 0 12px 24px rgba(84, 53, 46, 0.08);
   }
 
   .nav-links.open {
@@ -1507,6 +1558,78 @@ textarea:focus-visible {
 
   .mobile-menu-btn {
     display: inline-flex;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .footer-links-inline {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-inner {
+    gap: 8px;
+  }
+
+  .nav-logo-title {
+    font-size: 1.3rem;
+  }
+
+  .hero-cup-stage {
+    height: 320px;
+    max-width: 320px;
+  }
+
+  .hero-pink-blob {
+    width: 260px;
+    height: 220px;
+  }
+
+  .hero-cup-group {
+    transform: scale(0.76);
+  }
+
+  .hero-diet-coke {
+    width: 62px;
+    height: 98px;
+    right: 4px;
+    bottom: 18px;
+  }
+
+  .hero-beans-float {
+    width: 68px;
+    height: 56px;
+    left: 4px;
+    top: 30px;
+  }
+
+  .favorites-carousel-wrap {
+    gap: 8px;
+  }
+
+  .carousel-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 1.2rem;
+  }
+
+  .features-4-grid,
+  .explore-8-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-icon-item:nth-last-child(2) {
+    border-bottom: 1px solid rgba(84, 53, 46, 0.12);
+  }
+
+  .reservation-photo-arch {
+    width: 280px;
   }
 }
 
