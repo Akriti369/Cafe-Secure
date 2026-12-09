@@ -4,7 +4,7 @@
 <h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Order Queue</h2>
 <table class="data-table">
   <thead>
-    <tr><th>Code</th><th>Customer</th><th>Type</th><th>Payment</th><th>Total</th><th>Status</th><th>Update</th></tr>
+    <tr><th>Code</th><th>Customer</th><th>Type</th><th>Payment</th><th>Paid Status</th><th>Total</th><th>Status</th><th>Actions</th></tr>
   </thead>
   <tbody>
     {% for o in orders %}
@@ -13,28 +13,53 @@
       <td>{{ o.customer_name }}</td>
       <td>{{ o.get_order_type_display }}</td>
       <td>{{ o.get_payment_method_display }}</td>
+      <td>
+        {% if o.is_paid %}
+          <span style="color:var(--forest);font-weight:700;">PAID ({{ o.payment.get_payment_method_display }})</span>
+        {% elif o.payment and o.payment.reconciliation_required %}
+          <span style="color:var(--burnt-orange);font-weight:700;">Refund Required</span>
+        {% else %}
+          <span style="color:var(--muted);font-weight:700;">Unpaid</span>
+        {% endif %}
+      </td>
       <td>₹{{ o.total_rupees|floatformat:2 }}</td>
       <td>{{ o.get_status_display }}</td>
       <td>
-        {% if request.user.role != "AUDITOR" %}
-        <form method="post" action="{% url 'dashboard:order_status' o.order_code %}" style="display:flex;gap:6px;">
-          {% csrf_token %}
-          <select name="status" class="form-input" style="padding:4px 8px;">
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="PREPARING">Preparing</option>
-            <option value="READY">Ready</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
-          <button type="submit" class="btn btn-primary btn-sm">Set</button>
-        </form>
-        {% else %}
-        <span>Read-only</span>
-        {% endif %}
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          {% if request.user.role != "AUDITOR" %}
+          <form method="post" action="{% url 'dashboard:order_status' o.order_code %}" style="display:flex;gap:6px;">
+            {% csrf_token %}
+            <select name="status" class="form-input" style="padding:4px 8px;">
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="PREPARING">Preparing</option>
+              <option value="READY">Ready</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Set</button>
+          </form>
+
+          {% if o.payment_method == "PAY_AT_CAFE" and not o.is_paid and o.status != "CANCELLED" and o.status != "EXPIRED" %}
+          <form method="post" action="{% url 'dashboard:order_mark_paid' o.order_code %}" style="display:flex;gap:6px;">
+            {% csrf_token %}
+            <select name="payment_method" class="form-input" style="padding:4px 8px;">
+              <option value="CASH">Cash</option>
+              <option value="UPI_COUNTER">UPI Counter</option>
+              <option value="CARD_COUNTER">Card Counter</option>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Mark Paid</button>
+          </form>
+          {% endif %}
+          {% endif %}
+
+          {% if o.is_paid %}
+          <a href="{% url 'dashboard:order_receipt' o.order_code %}" class="pill" style="text-align:center;">Paid Receipt</a>
+          {% endif %}
+        </div>
       </td>
     </tr>
     {% empty %}
-    <tr><td colspan="7">No orders found.</td></tr>
+    <tr><td colspan="8">No orders found.</td></tr>
     {% endfor %}
   </tbody>
 </table>

@@ -1,8 +1,10 @@
 """Private staff dashboard views with strict RBAC, session revocation, and payment-safe transitions."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
@@ -10,7 +12,8 @@ from apps.accounts.decorators import require_role, staff_mfa_required
 from apps.accounts.models import StaffUser
 from apps.menu.models import MenuItem
 from apps.orders.models import Order
-from apps.payments.services import PaymentVerificationError, issue_refund
+from apps.payments.models import Payment
+from apps.payments.services import PaymentVerificationError, issue_refund, record_cafe_payment
 from apps.reservations.models import CafeTable, Reservation
 from apps.reservations.qr import generate_qr_data_uri
 from apps.reservations.services import ReservationError, staff_transition_reservation
@@ -90,6 +93,41 @@ def order_refund_view(request, order_code: str):
     except PaymentVerificationError as exc:
         messages.error(request, str(exc))
     return redirect("dashboard:orders")
+
+
+@require_role(Role.SUPER_ADMIN, Role.MANAGER, Role.ORDER_STAFF)
+@require_POST
+def order_mark_paid_view(request, order_code: str):
+    order = get_object_or_404(Order, order_code=order_code)
+    method = (request.POST.get("payment_method") or Payment.Method.CASH).strip()
+    try:
+        record_cafe_payment(order, actor=request.user, method=method, request=request)
+        messages.success(request, f"Payment recorded for order {order.order_code}.")
+    except PaymentVerificationError as exc:
+        messages.error(request, str(exc))
+    return redirect("dashboard:orders")
+
+
+@require_role(Role.SUPER_ADMIN, Role.MANAGER, Role.ORDER_STAFF, Role.AUDITOR)
+@require_GET
+def order_staff_receipt_view(request, order_code: str):
+    order = get_object_or_404(Order.objects.select_related("payment").prefetch_related("items"), order_code=order_code)
+    if not order.is_paid():
+        return HttpResponse(
+            "Payment verification required. Paid receipt is unavailable for unpaid, cancelled, or expired orders.",
+            status=403,
+        )
+    payment = getattr(order, "payment", None)
+    is_test_mode = bool(
+        payment
+        and payment.payment_method == Payment.Method.RAZORPAY
+        and payment.payment_mode != Payment.Mode.LIVE
+    )
+    return render(
+        request,
+        "orders/paid_receipt.html",
+        {"order": order, "payment": payment, "is_test_mode_payment": is_test_mode, "staff_view": True},
+    )
 
 
 @require_role(Role.SUPER_ADMIN, Role.MANAGER, Role.RESERVATION_STAFF, Role.AUDITOR)

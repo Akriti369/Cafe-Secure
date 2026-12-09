@@ -15,6 +15,7 @@
     <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
       <p><strong>Order Code:</strong> {{ order.order_code }}</p>
       <p><strong>Total Amount:</strong> ₹{{ order.total_rupees|floatformat:2 }}</p>
+      <div id="rzp-status-banner" class="flash-item" role="alert" hidden style="margin-bottom:14px;border-left:4px solid var(--burnt-orange);"></div>
       <div
         id="rzp-config"
         data-key="{{ razorpay_key_id }}"
@@ -31,5 +32,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/razorpay-checkout.js' %}" defer></script>
+<script src="{% static 'js/razorpay-checkout.js' %}?v=17" defer></script>
 {% endblock %}

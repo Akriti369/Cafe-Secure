@@ -52,6 +52,15 @@ def payment_verify_view(request):
         )
         return JsonResponse({"error": "Payment verification failed."}, status=400)
 
+    if payment.reconciliation_required or payment.order.status in (
+        payment.order.Status.CANCELLED,
+        payment.order.Status.EXPIRED,
+    ):
+        return JsonResponse(
+            {"error": "Order is no longer active; payment recorded for refund/reconciliation."},
+            status=409,
+        )
+
     return JsonResponse({"status": "verified", "order_code": payment.order.order_code})
 
 
@@ -64,6 +73,14 @@ def payment_webhook_view(request):
     """
     if len(request.body) > 512 * 1024:
         return HttpResponse("Payload too large", status=413)
+
+    client_ip = get_client_ip(request)
+    try:
+        allowed, _ = check_rate_limit("payment_webhook", client_ip or "webhook", limit=120, window_seconds=60)
+        if not allowed:
+            return HttpResponse("Rate limit exceeded", status=429)
+    except RateLimitBackendError:
+        return HttpResponse("Rate-limiting service unavailable", status=503)
 
     signature = request.META.get("HTTP_X_RAZORPAY_SIGNATURE", "")
     raw_body = request.body

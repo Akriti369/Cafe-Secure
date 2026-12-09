@@ -33,6 +33,15 @@ def get_razorpay_client():
     return razorpay.Client(auth=(key_id, key_secret))
 
 
+def _current_razorpay_mode() -> str:
+    key_id = getattr(settings, "RAZORPAY_KEY_ID", "")
+    if key_id.startswith("rzp_live_"):
+        return Payment.Mode.LIVE
+    if key_id.startswith("rzp_test_"):
+        return Payment.Mode.TEST
+    return Payment.Mode.UNKNOWN
+
+
 def create_razorpay_order(order: Order) -> Payment:
     """Create or safely reuse a Razorpay order using server-computed integer paise."""
     existing = Payment.objects.filter(order=order).first()
@@ -65,6 +74,8 @@ def create_razorpay_order(order: Order) -> Payment:
         with transaction.atomic():
             return Payment.objects.create(
                 order=order,
+                payment_method=Payment.Method.RAZORPAY,
+                payment_mode=_current_razorpay_mode(),
                 razorpay_order_id=rp_order["id"],
                 amount_paise=order.total_paise,
                 currency="INR",
@@ -188,9 +199,44 @@ def process_verified_payment(
             raise PaymentVerificationError("Currency mismatch.")
 
         payment.razorpay_payment_id = razorpay_payment_id
+        payment.payment_method = Payment.Method.RAZORPAY
+        if payment.payment_mode == Payment.Mode.UNKNOWN:
+            payment.payment_mode = _current_razorpay_mode()
         if event_id:
             payment.last_webhook_event_id = event_id
-        payment.save(update_fields=["razorpay_payment_id", "last_webhook_event_id", "updated_at"])
+
+        if order.status in (Order.Status.CANCELLED, Order.Status.EXPIRED):
+            payment.reconciliation_required = True
+            payment.reconciliation_note = f"Late capture received while order was {order.status}; refund/reconciliation required."
+            payment.save(
+                update_fields=[
+                    "razorpay_payment_id",
+                    "payment_method",
+                    "payment_mode",
+                    "last_webhook_event_id",
+                    "reconciliation_required",
+                    "reconciliation_note",
+                    "updated_at",
+                ]
+            )
+            payment.transition_to(Payment.Status.CAPTURED)
+            log_audit_event(
+                actor=None,
+                action="payment_reconciliation_required",
+                target_type="Order",
+                target_id=order.order_code,
+                after_state={"payment_status": payment.status, "order_status": order.status, "reconciliation_required": True},
+                request=request,
+            )
+            log_security_event(
+                "payment_late_capture_reconciliation_required",
+                severity=SecurityEvent.Severity.HIGH,
+                request=request,
+                details={"order_code": order.order_code, "order_status": order.status},
+            )
+            return payment
+
+        payment.save(update_fields=["razorpay_payment_id", "payment_method", "payment_mode", "last_webhook_event_id", "updated_at"])
 
         payment.transition_to(Payment.Status.CAPTURED)
         if order.status == Order.Status.PENDING_PAYMENT:
@@ -268,5 +314,71 @@ def issue_refund(order: Order, actor, request=None) -> Payment:
             target_id=order.order_code,
             after_state={"refund_id": payment.refund_id, "payment_status": payment.status},
             request=request,
+        )
+        return payment
+
+
+def record_cafe_payment(
+    order: Order,
+    actor,
+    method: str = Payment.Method.CASH,
+    request=None,
+) -> Payment:
+    """Record explicit Pay-at-Café payment collected by authorized staff."""
+    allowed_methods = (Payment.Method.CASH, Payment.Method.UPI_COUNTER, Payment.Method.CARD_COUNTER)
+    if method not in allowed_methods:
+        raise PaymentVerificationError("Invalid Pay-at-Café payment method.")
+    if not actor or not getattr(actor, "is_authenticated", False):
+        raise PaymentVerificationError("Authenticated staff member required to record payment.")
+
+    now = timezone.now()
+    with transaction.atomic():
+        locked_order = Order.objects.select_for_update().get(pk=order.pk)
+        if locked_order.payment_method != Order.PaymentMethod.PAY_AT_CAFE:
+            raise PaymentVerificationError("Counter payment can only be recorded for Pay-at-Café orders.")
+        if locked_order.status in (Order.Status.CANCELLED, Order.Status.EXPIRED):
+            raise PaymentVerificationError("Cannot record payment for a cancelled or expired order.")
+
+        existing = Payment.objects.select_for_update().filter(order=locked_order).first()
+        if existing is not None:
+            if existing.status == Payment.Status.CAPTURED:
+                raise PaymentVerificationError("Payment has already been recorded for this order.")
+            raise PaymentVerificationError("Payment record already exists in a conflicting state.")
+
+        payment = Payment.objects.create(
+            order=locked_order,
+            payment_method=method,
+            razorpay_order_id=f"CAFE-{locked_order.order_code}",
+            razorpay_payment_id=f"CAFE-{locked_order.order_code}",
+            amount_paise=locked_order.total_paise,
+            currency="INR",
+            status=Payment.Status.CAPTURED,
+            received_by=actor,
+            received_at=now,
+        )
+
+        log_audit_event(
+            actor=actor,
+            action="cafe_payment_recorded",
+            target_type="Order",
+            target_id=locked_order.order_code,
+            after_state={
+                "payment_status": payment.status,
+                "payment_method": payment.payment_method,
+                "amount_paise": payment.amount_paise,
+                "received_by": getattr(actor, "username", ""),
+                "received_at": now.isoformat(),
+            },
+            request=request,
+        )
+        log_security_event(
+            "cafe_payment_recorded",
+            severity=SecurityEvent.Severity.INFO,
+            request=request,
+            details={
+                "order_code": locked_order.order_code,
+                "method": method,
+                "amount_paise": locked_order.total_paise,
+            },
         )
         return payment

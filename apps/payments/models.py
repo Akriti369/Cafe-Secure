@@ -7,6 +7,17 @@ from apps.orders.models import Order
 
 
 class Payment(models.Model):
+    class Method(models.TextChoices):
+        RAZORPAY = "RAZORPAY", "Razorpay Online"
+        CASH = "CASH", "Cash at Café"
+        UPI_COUNTER = "UPI_COUNTER", "UPI at Café Counter"
+        CARD_COUNTER = "CARD_COUNTER", "Card at Café Counter"
+
+    class Mode(models.TextChoices):
+        TEST = "TEST", "Test Mode"
+        LIVE = "LIVE", "Live Mode"
+        UNKNOWN = "UNKNOWN", "Unknown Mode"
+
     class Status(models.TextChoices):
         CREATED = "CREATED", "Created"
         AUTHORIZED = "AUTHORIZED", "Authorized"
@@ -23,12 +34,24 @@ class Payment(models.Model):
     }
 
     order = models.OneToOneField(Order, on_delete=models.PROTECT, related_name="payment")
+    payment_method = models.CharField(max_length=16, choices=Method.choices, default=Method.RAZORPAY)
+    payment_mode = models.CharField(max_length=16, choices=Mode.choices, default=Mode.UNKNOWN, db_index=True)
     razorpay_order_id = models.CharField(max_length=64, unique=True)
     razorpay_payment_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     amount_paise = models.PositiveIntegerField()
     currency = models.CharField(max_length=8, default="INR")
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.CREATED, db_index=True)
     last_webhook_event_id = models.CharField(max_length=80, blank=True)
+    received_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recorded_payments",
+    )
+    received_at = models.DateTimeField(null=True, blank=True)
+    reconciliation_required = models.BooleanField(default=False, db_index=True)
+    reconciliation_note = models.CharField(max_length=255, blank=True)
     refund_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     refunded_at = models.DateTimeField(null=True, blank=True)
     refunded_by = models.ForeignKey(

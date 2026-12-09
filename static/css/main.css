@@ -1698,6 +1698,19 @@ textarea:focus-visible {
   margin-top: 10px;
 }
 
+.test-mode-watermark {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 2px dashed var(--burnt-orange);
+  border-radius: 10px;
+  background: rgba(198, 93, 10, 0.08);
+  color: var(--burnt-orange);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
 @media print {
   .site-header,
   .site-footer,

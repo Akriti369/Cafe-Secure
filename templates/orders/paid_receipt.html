@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Paid Receipt {{ order.order_code }} — {{ CAFE.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container receipt-wrap">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+      <div>
+        <span class="eyebrow">Verified Paid Tax Invoice</span>
+        <h1 class="editorial-title" style="font-size:2.4rem;margin:6px 0 4px;">Paid Receipt — {{ order.order_code }}</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% if staff_view %}
+        <a href="{% url 'dashboard:orders' %}" class="btn btn-secondary">Back to Orders</a>
+        {% elif tracking_token %}
+        <a href="{% url 'orders:track' tracking_token %}" class="btn btn-secondary">Back to Order Status</a>
+        {% endif %}
+        <button type="button" id="print-bill-btn" class="btn btn-primary">Print / Save Bill (PDF)</button>
+      </div>
+    </div>
+
+    <div class="receipt-card" id="printable-bill">
+      {% if is_test_mode_payment %}
+      <div class="test-mode-watermark" role="note">TEST MODE — NO REAL PAYMENT RECEIVED</div>
+      {% endif %}
+      <div class="receipt-header">
+        <div>
+          <strong class="brand-hindi" style="font-size:1.6rem;color:var(--forest);">{{ CAFE.name }}</strong>
+          <div style="font-size:0.86rem;color:var(--chocolate);">{{ CAFE.location_name }} · {{ CAFE.address }}</div>
+          <div style="font-size:0.82rem;color:var(--muted);">{{ CAFE.contact_phone }} · {{ CAFE.contact_email }}</div>
+        </div>
+        <div style="text-align:right;font-size:0.86rem;">
+          <div><strong>Bill No:</strong> {{ order.order_code }}</div>
+          <div><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</div>
+          <div><strong>Payment Status:</strong> PAID ({{ payment.get_status_display }})</div>
+        </div>
+      </div>
+
+      <div class="receipt-meta">
+        <span><strong>Customer:</strong> {{ order.customer_name }}</span>
+        <span><strong>Order Type:</strong> {{ order.get_order_type_display }}</span>
+        <span><strong>Method:</strong> {{ payment.get_payment_method_display }}</span>
+        <span><strong>Payment Ref:</strong> {{ payment.razorpay_payment_id|default:payment.razorpay_order_id }}</span>
+      </div>
+
+      <h2 class="editorial-title" style="font-size:1.45rem;margin:16px 0 10px;">Tax Invoice / Official Paid Receipt</h2>
+      {% for item in order.items.all %}
+      <div class="bag-line receipt-line">
+        <div>
+          <strong>{{ item.quantity }}x {{ item.item_name }}</strong>
+          {% if item.customizations %}
+          <div class="eyebrow">{{ item.customizations|join:" · " }}</div>
+          {% endif %}
+        </div>
+        <span>₹{{ item.line_total_rupees|floatformat:2 }}</span>
+      </div>
+      {% endfor %}
+
+      <div class="receipt-totals">
+        <p><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
+        <p><span>GST / Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
+        <p class="receipt-grand"><strong>Amount Paid</strong><strong>₹{{ payment.amount_rupees|floatformat:2 }}</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

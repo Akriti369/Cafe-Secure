@@ -251,18 +251,70 @@ def checkout_view(request):
     return _resume_session_order(request, order, raw_token)
 
 
-@require_GET
-def order_track_view(request, token: str):
+def _get_order_by_token(token: str) -> Order:
     if not token or len(token) > 128:
         raise Http404("Order not found.")
 
     digest = hash_token(token)
     order = (
-        Order.objects.filter(tracking_token_hash=digest, tracking_expires_at__gt=timezone.now())
+        Order.objects.select_related("payment")
+        .filter(tracking_token_hash=digest, tracking_expires_at__gt=timezone.now())
         .prefetch_related("items")
         .first()
     )
     if not order:
         raise Http404("Order not found or tracking link expired.")
+    return order
 
-    return render(request, "orders/order_track.html", {"order": order})
+
+def _is_test_mode_payment(payment) -> bool:
+    if not payment or payment.payment_method != "RAZORPAY":
+        return False
+    # Show test/non-live watermark for TEST and UNKNOWN historical payments; only LIVE hides it
+    return getattr(payment, "payment_mode", "UNKNOWN") != "LIVE"
+
+
+@require_GET
+def order_track_view(request, token: str):
+    order = _get_order_by_token(token)
+    payment = getattr(order, "payment", None)
+    return render(
+        request,
+        "orders/order_track.html",
+        {
+            "order": order,
+            "payment": payment,
+            "is_paid": order.is_paid(),
+            "is_test_mode_payment": _is_test_mode_payment(payment),
+            "tracking_token": token,
+        },
+    )
+
+
+@require_GET
+def order_paid_receipt_view(request, token: str):
+    """Backend-enforced paid receipt endpoint. Never serves a paid receipt for unpaid/cancelled/expired orders."""
+    order = _get_order_by_token(token)
+    if not order.is_paid():
+        log_security_event(
+            "unpaid_receipt_access_blocked",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"order_code": order.order_code, "order_status": order.status},
+        )
+        return HttpResponse(
+            "Payment verification required. Paid receipt is unavailable for unpaid, cancelled, or expired orders.",
+            status=403,
+        )
+
+    payment = getattr(order, "payment", None)
+    return render(
+        request,
+        "orders/paid_receipt.html",
+        {
+            "order": order,
+            "payment": payment,
+            "is_test_mode_payment": _is_test_mode_payment(payment),
+            "tracking_token": token,
+        },
+    )

@@ -7,13 +7,34 @@
   <div class="container receipt-wrap">
     <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
       <div>
-        <span class="eyebrow">Digital Receipt &amp; Live Status</span>
+        <span class="eyebrow">Order Status &amp; Summary</span>
         <h1 class="editorial-title" style="font-size:2.4rem;margin:6px 0 4px;">Order {{ order.order_code }}</h1>
       </div>
-      <button type="button" id="print-bill-btn" class="btn btn-primary">Print / Save Bill (PDF)</button>
+      {% if is_paid %}
+      <a href="{% url 'orders:receipt' tracking_token %}" class="btn btn-primary">Open / Print Paid Receipt (PDF)</a>
+      {% endif %}
     </div>
 
-    <div class="receipt-card" id="printable-bill">
+    {% if not is_paid %}
+    <div class="flash-item" role="alert" style="margin-bottom:16px;border-left:4px solid var(--burnt-orange);">
+      <strong>UNPAID — NOT A PAYMENT RECEIPT</strong>
+      {% if order.payment_method == "PAY_AT_CAFE" %}
+      — Please complete payment at the {{ CAFE.location_name }} counter; staff will issue your paid receipt once collected.
+      {% else %}
+      — Online payment has not been captured for this order.
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="flash-item" style="margin-bottom:16px;border-left:4px solid var(--forest);">
+      <strong>PAYMENT VERIFIED (PAID)</strong>
+      {% if payment %} · Method: {{ payment.get_payment_method_display }} · Ref: {{ payment.razorpay_payment_id|default:payment.razorpay_order_id }}{% endif %}
+    </div>
+    {% if is_test_mode_payment %}
+    <div class="test-mode-watermark" role="note">TEST MODE — NO REAL PAYMENT RECEIVED</div>
+    {% endif %}
+    {% endif %}
+
+    <div class="receipt-card">
       <div class="receipt-header">
         <div>
           <strong class="brand-hindi" style="font-size:1.6rem;color:var(--forest);">{{ CAFE.name }}</strong>
@@ -21,7 +42,7 @@
           <div style="font-size:0.82rem;color:var(--muted);">{{ CAFE.contact_phone }} · {{ CAFE.contact_email }}</div>
         </div>
         <div style="text-align:right;font-size:0.86rem;">
-          <div><strong>Bill No:</strong> {{ order.order_code }}</div>
+          <div><strong>Order:</strong> {{ order.order_code }}</div>
           <div><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</div>
           <div><strong>Status:</strong> {{ order.get_status_display }}</div>
         </div>
@@ -33,7 +54,9 @@
         <span><strong>Payment:</strong> {{ order.get_payment_method_display }}</span>
       </div>
 
-      <h2 class="editorial-title" style="font-size:1.45rem;margin:16px 0 10px;">Tax Invoice / Bill</h2>
+      <h2 class="editorial-title" style="font-size:1.45rem;margin:16px 0 10px;">
+        {% if is_paid %}Verified Order Items{% else %}Order Summary (Unpaid){% endif %}
+      </h2>
       {% for item in order.items.all %}
       <div class="bag-line receipt-line">
         <div>
@@ -49,7 +72,7 @@
       <div class="receipt-totals">
         <p><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
         <p><span>GST / Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
-        <p class="receipt-grand"><strong>Grand Total</strong><strong>₹{{ order.total_rupees|floatformat:2 }}</strong></p>
+        <p class="receipt-grand"><strong>Total</strong><strong>₹{{ order.total_rupees|floatformat:2 }}</strong></p>
       </div>
     </div>
   </div>

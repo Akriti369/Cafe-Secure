@@ -77,7 +77,17 @@ class Order(models.Model):
 
     def has_captured_payment(self) -> bool:
         payment = getattr(self, "payment", None)
-        return bool(payment and payment.status == "CAPTURED")
+        return bool(
+            payment
+            and payment.status == "CAPTURED"
+            and payment.amount_paise == self.total_paise
+        )
+
+    def is_paid(self) -> bool:
+        """True only when the order is active and backed by a captured full-amount Payment record."""
+        if self.status in (self.Status.PENDING_PAYMENT, self.Status.CANCELLED, self.Status.EXPIRED):
+            return False
+        return self.has_captured_payment()
 
     def can_transition_to(self, new_status: str) -> bool:
         if new_status not in self.ALLOWED_TRANSITIONS.get(self.status, set()):
