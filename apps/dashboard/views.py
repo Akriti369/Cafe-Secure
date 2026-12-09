@@ -11,7 +11,8 @@ from apps.accounts.models import StaffUser
 from apps.menu.models import MenuItem
 from apps.orders.models import Order
 from apps.payments.services import PaymentVerificationError, issue_refund
-from apps.reservations.models import Reservation
+from apps.reservations.models import CafeTable, Reservation
+from apps.reservations.qr import generate_qr_data_uri
 from apps.reservations.services import ReservationError, staff_transition_reservation
 from apps.security.models import AuditLog, SecurityEvent
 from apps.security.services import log_audit_event
@@ -96,10 +97,21 @@ def order_refund_view(request, order_code: str):
 def reservations_list_view(request):
     reservations = Reservation.objects.select_related("table").order_by("-reservation_date", "time_slot")[:100]
     res_stats = Reservation.objects.values("status").annotate(count=Count("id"))
+    tables = CafeTable.objects.filter(is_active=True).order_by("table_number")[:4]
+    table_qr_cards = []
+    for tbl in tables:
+        booking_url = request.build_absolute_uri(f"/reservations/?table={tbl.table_number}")
+        table_qr_cards.append(
+            {
+                "table": tbl,
+                "booking_url": booking_url,
+                "qr_uri": generate_qr_data_uri(booking_url),
+            }
+        )
     return render(
         request,
         "dashboard/reservations.html",
-        {"reservations": reservations, "res_stats": res_stats},
+        {"reservations": reservations, "res_stats": res_stats, "table_qr_cards": table_qr_cards},
     )
 
 

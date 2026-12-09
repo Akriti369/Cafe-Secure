@@ -379,10 +379,16 @@
     });
   }
 
-  // Printable bill button on order receipt
+  // Printable bill & table QR buttons
   const printBillBtn = document.getElementById("print-bill-btn");
   if (printBillBtn) {
     printBillBtn.addEventListener("click", function () {
+      window.print();
+    });
+  }
+  const printTableQrsBtn = document.getElementById("print-table-qrs-btn");
+  if (printTableQrsBtn) {
+    printTableQrsBtn.addEventListener("click", function () {
       window.print();
     });
   }

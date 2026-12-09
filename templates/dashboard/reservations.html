@@ -1,7 +1,25 @@
 {% extends "dashboard/base_dashboard.html" %}
 
 {% block dashboard_body %}
-<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Table Reservations</h2>
+<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+  <h2 class="editorial-title" style="font-size:1.8rem;margin:0;">4 Table Reservation QRs (T1 – T4)</h2>
+  <button type="button" id="print-table-qrs-btn" class="btn btn-secondary btn-sm">Print Table QRs</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:30px;">
+  {% for card in table_qr_cards %}
+  <div class="form-card" style="padding:18px;text-align:center;">
+    <strong style="display:block;font-size:1.1rem;color:var(--forest);">Table {{ card.table.table_number }}</strong>
+    <span style="display:block;font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+      {{ card.table.get_seating_zone_display }} · {{ card.table.capacity }} Seats
+    </span>
+    <img src="{{ card.qr_uri }}" width="150" height="150" alt="QR code for Table {{ card.table.table_number }}" style="margin:0 auto;display:block;">
+    <span style="display:block;font-size:0.75rem;color:var(--chocolate);margin-top:8px;word-break:break-all;">Scan to reserve Table {{ card.table.table_number }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="editorial-title no-print" style="font-size:1.8rem;margin-bottom:16px;">Table Reservations</h2>
 <table class="data-table">
   <thead>
     <tr><th>Code</th><th>Date &amp; Time</th><th>Guests</th><th>Table</th><th>Guest Name</th><th>Status</th><th>Update</th></tr>

@@ -13,6 +13,13 @@
       <p><strong>Guests:</strong> {{ reservation.guest_count }}</p>
       <p><strong>Assigned Table:</strong> Table {{ reservation.table.table_number }} ({{ reservation.table.get_seating_zone_display }})</p>
 
+      {% if qr_data_uri %}
+      <div style="margin-top:20px;padding:18px;border:1px solid var(--border-subtle);border-radius:16px;background:var(--ivory);text-align:center;">
+        <img src="{{ qr_data_uri }}" width="168" height="168" alt="Reservation check-in QR code" style="margin:0 auto;display:block;">
+        <p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted);">Show this check-in QR at {{ CAFE.location_name }} (Table {{ reservation.table.table_number }}).</p>
+      </div>
+      {% endif %}
+
       {% if cancel_token and reservation.status == "PENDING" or cancel_token and reservation.status == "CONFIRMED" %}
       <form method="post" action="{% url 'reservations:cancel' cancel_token %}" style="margin-top:20px;">
         {% csrf_token %}

@@ -20,7 +20,8 @@ from apps.security.services import (
 )
 
 from .forms import ReservationForm
-from .models import Reservation
+from .models import CafeTable, Reservation
+from .qr import generate_qr_data_uri
 from .services import ReservationError, create_reservation, get_available_slots
 
 CANCEL_TOKENS_SESSION_KEY = "res_cancel_tokens_v1"
@@ -32,11 +33,17 @@ def reservation_home_view(request):
     initial_slots = get_available_slots(today, guest_count=2)
 
     if request.method == "GET":
-        form = ReservationForm(initial={"reservation_date": today.isoformat(), "guest_count": 2})
+        table_code = (request.GET.get("table") or "").strip().upper()[:16]
+        selected_table = CafeTable.objects.filter(table_number=table_code, is_active=True).first() if table_code else None
+        initial = {"reservation_date": today.isoformat(), "guest_count": 2}
+        if selected_table:
+            initial["seating_preference"] = selected_table.seating_zone
+            initial["guest_count"] = min(selected_table.capacity, 4)
+        form = ReservationForm(initial=initial)
         return render(
             request,
             "reservations/reserve.html",
-            {"form": form, "slots": initial_slots, "today": today.isoformat()},
+            {"form": form, "slots": initial_slots, "today": today.isoformat(), "selected_table": selected_table},
         )
 
     client_ip = get_client_ip(request)
@@ -133,6 +140,7 @@ def reservation_status_view(request, token: str):
 
     cancel_map = request.session.get(CANCEL_TOKENS_SESSION_KEY, {})
     cancel_token = cancel_map.get(reservation.view_token_hash, "")
+    qr_data_uri = generate_qr_data_uri(request.build_absolute_uri())
 
     return render(
         request,
@@ -140,6 +148,7 @@ def reservation_status_view(request, token: str):
         {
             "reservation": reservation,
             "cancel_token": cancel_token,
+            "qr_data_uri": qr_data_uri,
         },
     )
 
