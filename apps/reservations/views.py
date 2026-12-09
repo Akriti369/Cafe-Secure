@@ -34,11 +34,15 @@ def reservation_home_view(request):
 
     if request.method == "GET":
         table_code = (request.GET.get("table") or "").strip().upper()[:16]
+        zone_code = (request.GET.get("zone") or "").strip().upper()[:16]
         selected_table = CafeTable.objects.filter(table_number=table_code, is_active=True).first() if table_code else None
+        valid_zones = {choice[0] for choice in CafeTable.SeatingZone.choices}
         initial = {"reservation_date": today.isoformat(), "guest_count": 2}
         if selected_table:
             initial["seating_preference"] = selected_table.seating_zone
             initial["guest_count"] = min(selected_table.capacity, 4)
+        elif zone_code in valid_zones:
+            initial["seating_preference"] = zone_code
         form = ReservationForm(initial=initial)
         return render(
             request,
