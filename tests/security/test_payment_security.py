@@ -259,6 +259,8 @@ def test_paid_receipt_enforcement_and_idor_blocked(client, seeded_cafe):
         html = track_resp.content.decode("utf-8")
         assert "UNPAID — NOT A PAYMENT RECEIPT" in html
         assert "Print / Save Bill (PDF)" not in html
+        assert "receipt-card" not in html
+        assert "GST / Tax" not in html
 
         rcpt_resp = client.get(reverse("orders:receipt", kwargs={"token": tok}))
         assert rcpt_resp.status_code == 403
