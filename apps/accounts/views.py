@@ -14,9 +14,10 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.security.models import SecurityEvent
 from apps.security.services import RateLimitBackendError, check_rate_limit, get_client_ip, log_security_event
 
-from .forms import MfaVerifyForm, StaffLoginForm
+from .forms import MfaReenrollForm, MfaVerifyForm, StaffLoginForm
 
 User = get_user_model()
+MFA_FRESH_AUTH_SECONDS = 600
 
 
 @require_http_methods(["GET", "POST"])
@@ -106,17 +107,24 @@ def staff_mfa_view(request):
     if request.method == "POST":
         client_ip = get_client_ip(request)
         try:
-            allowed, _ = check_rate_limit("staff_mfa", f"{client_ip}:{user.pk}", limit=8, window_seconds=300)
+            allowed_ip, _ = check_rate_limit("staff_mfa", f"{client_ip}:{user.pk}", limit=8, window_seconds=300)
+            allowed_acct, _ = check_rate_limit("staff_mfa_account", str(user.pk), limit=10, window_seconds=900)
         except RateLimitBackendError:
             return HttpResponse("Security rate-limiting service unavailable.", status=503)
 
-        if not allowed:
-            log_security_event("staff_mfa_rate_limited", severity=SecurityEvent.Severity.HIGH, request=request)
+        if not allowed_ip or not allowed_acct:
+            log_security_event(
+                "staff_mfa_rate_limited",
+                severity=SecurityEvent.Severity.HIGH,
+                request=request,
+                details={"scope": "account" if not allowed_acct else "ip_account"},
+            )
             return HttpResponse("Too many verification attempts.", status=429)
 
         if form.is_valid():
             code = form.cleaned_data["code"].strip().replace(" ", "")
             verified = False
+            used_recovery_code = False
 
             with transaction.atomic():
                 locked_user = User.objects.select_for_update().get(pk=user.pk)
@@ -136,11 +144,23 @@ def staff_mfa_view(request):
 
                 if not verified and locked_user.consume_recovery_code(code):
                     verified = True
+                    used_recovery_code = True
+                    locked_user.revoke_sessions()
+                    new_session_version = locked_user.session_version
 
             if verified:
                 request.session.cycle_key()
                 request.session["mfa_verified"] = True
-                log_security_event("staff_mfa_verified", request=request, details={"username": user.username})
+                if used_recovery_code:
+                    request.session["staff_session_version"] = new_session_version
+                    log_security_event(
+                        "staff_mfa_recovery_code_used",
+                        severity=SecurityEvent.Severity.WARNING,
+                        request=request,
+                        details={"username": user.username},
+                    )
+                else:
+                    log_security_event("staff_mfa_verified", request=request, details={"username": user.username})
                 return redirect("dashboard:index")
 
             log_security_event(
@@ -157,10 +177,38 @@ def staff_mfa_view(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def staff_mfa_setup_view(request):
-    """Allow authenticated staff to enroll TOTP MFA and generate hashed single-use recovery codes."""
+    """Allow authenticated staff to enroll TOTP MFA; re-enrollment requires verified MFA and fresh password auth."""
     user = request.user
-    if not user.is_staff and not user.is_superuser:
+    if not user.is_active or (not user.is_staff and not user.is_superuser):
         return HttpResponse("Access denied.", status=403)
+
+    if request.session.get("staff_session_version") != user.session_version:
+        logout(request)
+        log_security_event("staff_session_revoked_mismatch", request=request)
+        return redirect("accounts:login")
+
+    is_reenrollment = bool(user.mfa_enabled)
+    if is_reenrollment:
+        if not request.session.get("mfa_verified", False):
+            log_security_event(
+                "staff_mfa_reenroll_blocked_unverified",
+                severity=SecurityEvent.Severity.HIGH,
+                request=request,
+                details={"username": user.username},
+            )
+            return redirect("accounts:mfa_verify")
+        login_ts = request.session.get("auth_login_ts")
+        if not login_ts or (int(time.time()) - int(login_ts) > MFA_FRESH_AUTH_SECONDS):
+            log_security_event(
+                "staff_mfa_reenroll_stale_auth",
+                severity=SecurityEvent.Severity.WARNING,
+                request=request,
+                details={"username": user.username},
+            )
+            return HttpResponse(
+                "Fresh authentication is required to change your authenticator. Please sign out and sign in again.",
+                status=403,
+            )
 
     error_message = ""
     recovery_codes = []
@@ -171,38 +219,74 @@ def staff_mfa_setup_view(request):
 
     totp = pyotp.TOTP(pending_secret)
     provisioning_uri = totp.provisioning_uri(name=user.username, issuer_name="कॉफी Staff")
-    form = MfaVerifyForm(request.POST or None)
+    form_cls = MfaReenrollForm if is_reenrollment else MfaVerifyForm
+    form = form_cls(request.POST or None)
 
-    if request.method == "POST" and form.is_valid():
-        code = form.cleaned_data["code"].strip().replace(" ", "")
-        if totp.verify(code, valid_window=1):
-            with transaction.atomic():
-                locked_user = User.objects.select_for_update().get(pk=user.pk)
-                locked_user.set_mfa_secret(pending_secret)
-                locked_user.mfa_enabled = True
-                locked_user.last_totp_step = int(time.time() // 30)
-                locked_user.save(update_fields=["mfa_secret_encrypted", "mfa_enabled", "last_totp_step"])
-                recovery_codes = locked_user.generate_recovery_codes()
+    if request.method == "POST":
+        client_ip = get_client_ip(request)
+        try:
+            allowed_ip, _ = check_rate_limit("staff_mfa_setup", f"{client_ip}:{user.pk}", limit=8, window_seconds=300)
+            allowed_acct, _ = check_rate_limit("staff_mfa_setup_account", str(user.pk), limit=10, window_seconds=900)
+        except RateLimitBackendError:
+            return HttpResponse("Security rate-limiting service unavailable.", status=503)
 
-            request.session.pop("pending_mfa_secret", None)
-            request.session["mfa_verified"] = True
-            log_security_event("staff_mfa_enrolled", request=request, details={"username": user.username})
-            return render(
-                request,
-                "accounts/mfa_setup.html",
-                {
-                    "enrolled": True,
-                    "recovery_codes": recovery_codes,
-                    "form": MfaVerifyForm(),
-                },
-            )
-        error_message = "Code did not match. Please check your authenticator app and try again."
+        if not allowed_ip or not allowed_acct:
+            log_security_event("staff_mfa_setup_rate_limited", severity=SecurityEvent.Severity.HIGH, request=request)
+            return HttpResponse("Too many verification attempts.", status=429)
+
+        if form.is_valid():
+            if is_reenrollment and not user.check_password(form.cleaned_data["current_password"]):
+                log_security_event(
+                    "staff_mfa_reenroll_bad_password",
+                    severity=SecurityEvent.Severity.HIGH,
+                    request=request,
+                    details={"username": user.username},
+                )
+                error_message = "Current password verification failed."
+            else:
+                code = form.cleaned_data["code"].strip().replace(" ", "")
+                if totp.verify(code, valid_window=1):
+                    with transaction.atomic():
+                        locked_user = User.objects.select_for_update().get(pk=user.pk)
+                        locked_user.set_mfa_secret(pending_secret)
+                        locked_user.mfa_enabled = True
+                        locked_user.last_totp_step = int(time.time() // 30)
+                        locked_user.save(update_fields=["mfa_secret_encrypted", "mfa_enabled", "last_totp_step"])
+                        locked_user.revoke_sessions()
+                        new_session_version = locked_user.session_version
+                        recovery_codes = locked_user.generate_recovery_codes()
+
+                    request.session.pop("pending_mfa_secret", None)
+                    request.session.cycle_key()
+                    now = int(time.time())
+                    request.session["mfa_verified"] = True
+                    request.session["staff_session_version"] = new_session_version
+                    request.session["auth_login_ts"] = now
+                    request.session["auth_last_seen_ts"] = now
+                    log_security_event(
+                        "staff_mfa_reenrolled" if is_reenrollment else "staff_mfa_enrolled",
+                        severity=SecurityEvent.Severity.WARNING if is_reenrollment else SecurityEvent.Severity.INFO,
+                        request=request,
+                        details={"username": user.username},
+                    )
+                    return render(
+                        request,
+                        "accounts/mfa_setup.html",
+                        {
+                            "enrolled": True,
+                            "recovery_codes": recovery_codes,
+                            "is_reenrollment": is_reenrollment,
+                            "form": MfaVerifyForm(),
+                        },
+                    )
+                error_message = "Code did not match. Please check your authenticator app and try again."
 
     return render(
         request,
         "accounts/mfa_setup.html",
         {
             "enrolled": False,
+            "is_reenrollment": is_reenrollment,
             "secret_key": pending_secret,
             "provisioning_uri": provisioning_uri,
             "form": form,

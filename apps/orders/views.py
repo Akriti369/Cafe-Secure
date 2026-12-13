@@ -74,7 +74,7 @@ def _resume_session_order(request, existing: Order, raw_token: str):
             "razorpay_config_error",
             severity=SecurityEvent.Severity.HIGH,
             request=request,
-            details={"order_code": existing.order_code, "err": str(exc)},
+            details={"order_code": existing.order_code, "error_type": type(exc).__name__},
         )
         messages.error(request, "Online payment is temporarily unavailable. Please try again or pay at the café.")
         return redirect("orders:track", token=raw_token) if raw_token else redirect("menu:list")
@@ -180,6 +180,22 @@ def checkout_view(request):
                 raise ValueError("Order total exceeds maximum allowed guest order limit.")
 
             payment_method = form.cleaned_data["payment_method"]
+            max_unpaid = getattr(settings, "MAX_UNPAID_ORDERS_PER_IP", 3)
+            unpaid_ok, _ = check_rate_limit(
+                "unpaid_orders_ip",
+                client_ip or "anon",
+                limit=max_unpaid,
+                window_seconds=unpaid_mins * 60,
+            )
+            if not unpaid_ok:
+                log_security_event(
+                    "checkout_unpaid_limit_reached",
+                    severity=SecurityEvent.Severity.WARNING,
+                    request=request,
+                    details={"payment_method": payment_method},
+                )
+                raise ValueError("Too many unpaid orders from this network. Please complete or wait for existing orders to expire.")
+
             if payment_method == Order.PaymentMethod.PAY_AT_CAFE:
                 pay_cafe_ok, _ = check_rate_limit(
                     "pay_at_cafe",
@@ -190,11 +206,8 @@ def checkout_view(request):
                 if not pay_cafe_ok:
                     raise ValueError("Pay at Café order limit reached. Please use online payment.")
 
-            initial_status = (
-                Order.Status.CONFIRMED
-                if payment_method == Order.PaymentMethod.PAY_AT_CAFE
-                else Order.Status.PENDING_PAYMENT
-            )
+            # Require explicit staff confirmation for PAY_AT_CAFE orders before fulfilling
+            initial_status = Order.Status.PENDING_PAYMENT
 
             order = Order.objects.create(
                 order_code=_generate_order_code(),

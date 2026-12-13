@@ -1,14 +1,14 @@
 """Reservation form with input validation and honeypot."""
 
 from datetime import datetime
-import re
 
 from django import forms
 from django.conf import settings
+from django.core.exceptions import ValidationError
+
+from apps.security.services import normalize_and_validate_contact
 
 from .models import CafeTable
-
-_CONTACT_RE = re.compile(r"^(\+?[0-9\-\s]{8,15}|[^@\s]+@[^@\s]+\.[^@\s]+)$")
 
 
 class ReservationForm(forms.Form):
@@ -51,10 +51,10 @@ class ReservationForm(forms.Form):
             raise forms.ValidationError("Invalid time slot format.")
 
     def clean_customer_contact(self):
-        val = self.cleaned_data["customer_contact"].strip()
-        if not _CONTACT_RE.match(val):
-            raise forms.ValidationError("Enter a valid phone number or email address.")
-        return val
+        try:
+            return normalize_and_validate_contact(self.cleaned_data["customer_contact"])
+        except ValidationError as exc:
+            raise forms.ValidationError(exc.messages[0])
 
     def clean_website(self):
         if self.cleaned_data.get("website"):

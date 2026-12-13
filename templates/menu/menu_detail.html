@@ -10,18 +10,18 @@
       <div class="hero-visual-frame">
         <img src="{% static item.image_path %}" alt="{{ item.name }}">
       </div>
-      <div class="story-mini" style="margin-top:20px;">
+      <div class="story-mini u-s-111">
         <p class="eyebrow-plain">Demonstration Product Information</p>
-        <p style="font-size:0.9rem;margin:6px 0;"><strong>Ingredients:</strong> {{ item.ingredients_demo }}</p>
-        <p style="font-size:0.9rem;margin:0;color:var(--muted);"><strong>Allergens:</strong> {{ item.allergens_demo }}</p>
+        <p class="u-s-112"><strong>Ingredients:</strong> {{ item.ingredients_demo }}</p>
+        <p class="u-s-113"><strong>Allergens:</strong> {{ item.allergens_demo }}</p>
       </div>
     </div>
 
     <div class="form-card">
-      <a href="{% url 'menu:list' %}" class="eyebrow-plain" style="text-decoration:underline;">← Back to Menu</a>
-      <h1 class="editorial-title" style="font-size:2.6rem;margin:10px 0 6px;">{{ item.name }}</h1>
-      <p class="menu-entry-price" style="font-size:1.55rem;margin:0 0 14px;">₹{{ item.price_rupees|floatformat:0 }}</p>
-      <p style="color:var(--muted);">{{ item.description }}</p>
+      <a href="{% url 'menu:list' %}" class="eyebrow-plain u-s-114">← Back to Menu</a>
+      <h1 class="editorial-title u-s-115">{{ item.name }}</h1>
+      <p class="menu-entry-price u-s-116">₹{{ item.price_rupees|floatformat:0 }}</p>
+      <p class="u-s-010">{{ item.description }}</p>
 
       {% if item.is_available %}
       <form method="post" action="{% url 'cart:add' %}" data-ajax-cart>
@@ -29,12 +29,12 @@
         <input type="hidden" name="item_id" value="{{ item.id }}">
 
         {% for group in customization_groups %}
-        <fieldset style="border:1px solid var(--border-blue);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--ivory);">
-          <legend class="eyebrow-plain" style="padding:0 6px;">{{ group.name }}</legend>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <fieldset class="u-s-117">
+          <legend class="eyebrow-plain u-s-118">{{ group.name }}</legend>
+          <div class="u-s-119">
             {% for opt in group.options.all %}
               {% if opt.is_available %}
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.9rem;">
+              <label class="u-s-120">
                 {% if group.selection_type == "SINGLE" %}
                 <input type="radio" name="group_{{ group.id }}" value="{{ opt.id }}">
                 {% else %}
@@ -48,15 +48,15 @@
         </fieldset>
         {% endfor %}
 
-        <div class="form-group" style="max-width:140px;">
+        <div class="form-group u-s-121">
           <label for="id_quantity" class="form-label">Quantity</label>
           <input id="id_quantity" type="number" name="quantity" value="1" min="1" max="20" class="form-input">
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%;">Add to Shopping Bag</button>
+        <button type="submit" class="btn btn-primary u-s-004">Add to Shopping Bag</button>
       </form>
       {% else %}
-      <p style="color:var(--coffee);font-weight:600;">Currently unavailable.</p>
+      <p class="u-s-122">Currently unavailable.</p>
       {% endif %}
     </div>
   </div>

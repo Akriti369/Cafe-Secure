@@ -10,29 +10,29 @@
 {% endblock %}
 
 {% block content %}
-<section class="section" style="padding-top:44px;">
-  <div class="container editorial-split" style="align-items:start;">
+<section class="section u-s-157">
+  <div class="container editorial-split u-s-158">
     <div>
       <span class="handwritten-note">✦ {{ CAFE.location_name }} · {{ CAFE.opening_hours }}</span>
-      <h1 class="editorial-title" style="font-size:clamp(2.2rem, 4.2vw, 3.1rem);margin:8px 0 12px;">
+      <h1 class="editorial-title u-s-159">
         A little corner, just for you.
       </h1>
-      <p style="color:var(--chocolate);margin-bottom:24px;">
+      <p class="u-s-055">
         Make time for good food, good company and a little pause.
       </p>
 
-      <div style="text-align:center;margin-bottom:24px;">
-        <img src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" style="max-width:100%;height:auto;" alt="Illustrated café table, two chairs, hanging lamp, plants and coffee cups">
+      <div class="u-s-160">
+        <img class="u-s-053" src="{% static 'images/illustrations/cafe-seating.svg' %}" width="440" height="344" alt="Illustrated café table, two chairs, hanging lamp, plants and coffee cups">
       </div>
 
       <div class="story-mini">
-        <strong style="color:var(--forest);display:block;margin-bottom:6px;">Seating Zones</strong>
-        <p style="margin:0;font-size:0.9rem;">Window Booth · Indoor Main · Quiet Lounge · 36 Mall Atrium Patio</p>
+        <strong class="u-s-161">Seating Zones</strong>
+        <p class="u-s-162">Window Booth · Indoor Main · Quiet Lounge · 36 Mall Atrium Patio</p>
       </div>
     </div>
 
     <div class="form-card">
-      <span class="eyebrow" style="margin-bottom:14px;">Book Your Table</span>
+      <span class="eyebrow u-s-062">Book Your Table</span>
       <form method="post" action="{% url 'reservations:home' %}">
         {% csrf_token %}
         <div class="sr-only" aria-hidden="true">{{ form.website }}</div>
@@ -57,7 +57,7 @@
         <div class="form-group">
           <span class="form-label">Available Time Slots</span>
           <input type="hidden" id="id_time_slot" name="time_slot" value="{{ form.time_slot.value|default:'' }}">
-          <div id="slot-picker-grid" class="category-pills" style="margin-bottom:8px;">
+          <div id="slot-picker-grid" class="category-pills u-s-163">
             {% for slot in slots %}
             <button
               type="button"
@@ -90,10 +90,10 @@
         </div>
 
         {% if TURNSTILE_ENABLED %}
-        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" style="margin-bottom:18px;"></div>
+        <div class="cf-turnstile u-s-007" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-action="reservation"></div>
         {% endif %}
 
-        <button type="submit" class="btn btn-primary" style="width:100%;">Request Reservation</button>
+        <button type="submit" class="btn btn-primary u-s-004">Request Reservation</button>
       </form>
     </div>
   </div>

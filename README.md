@@ -5,7 +5,7 @@ A security-first, editorial café web application combining immersive visual sto
 Built to deliver a seamless café experience without compromising application security.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Café-2D5A3D?style=for-the-badge&logo=vercel&logoColor=white)](https://cafe-secure.vercel.app)
-![Django](https://img.shields.io/badge/Django-5.1-092E20?style=for-the-badge&logo=django)
+![Django](https://img.shields.io/badge/Django-5.2_LTS-092E20?style=for-the-badge&logo=django)
 ![Security](https://img.shields.io/badge/Security-First-16834B?style=for-the-badge&logo=shield&logoColor=white)
 ![Payment](https://img.shields.io/badge/Payment-Test_Mode-02042B?style=for-the-badge&logo=razorpay)
 
@@ -29,9 +29,11 @@ Built to deliver a seamless café experience without compromising application se
 
 [![Infrastructure](https://skillicons.dev/icons?i=nginx,vercel,github,githubactions)](https://skillicons.dev)
 
-![Gunicorn](https://img.shields.io/badge/Gunicorn-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel_Serverless-Python_3.12-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon-00E599?style=for-the-badge&logo=neon&logoColor=black)
 ![Upstash](https://img.shields.io/badge/Upstash-00E9A3?style=for-the-badge&logo=upstash&logoColor=black)
+
+*Gunicorn/Nginx are supported for optional self-hosted deployments; the live demo runs on Vercel Serverless (`@vercel/python`, Python 3.12).*
 
 ### Payment, Security & Testing
 

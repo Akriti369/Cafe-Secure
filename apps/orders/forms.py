@@ -1,12 +1,11 @@
 """Guest checkout form with minimal data collection and honeypot."""
 
-import re
-
 from django import forms
+from django.core.exceptions import ValidationError
+
+from apps.security.services import normalize_and_validate_contact
 
 from .models import Order
-
-_PHONE_OR_EMAIL_RE = re.compile(r"^(\+?[0-9\-\s]{8,15}|[^@\s]+@[^@\s]+\.[^@\s]+)$")
 
 
 class CheckoutForm(forms.Form):
@@ -37,10 +36,10 @@ class CheckoutForm(forms.Form):
     website = forms.CharField(max_length=100, required=False, widget=forms.HiddenInput())
 
     def clean_customer_contact(self):
-        val = self.cleaned_data["customer_contact"].strip()
-        if not _PHONE_OR_EMAIL_RE.match(val):
-            raise forms.ValidationError("Enter a valid phone number or email address.")
-        return val
+        try:
+            return normalize_and_validate_contact(self.cleaned_data["customer_contact"])
+        except ValidationError as exc:
+            raise forms.ValidationError(exc.messages[0])
 
     def clean_website(self):
         val = self.cleaned_data.get("website", "")

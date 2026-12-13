@@ -5,12 +5,12 @@
 
 {% block content %}
 <section class="section">
-  <div class="container" style="max-width:860px;">
+  <div class="container u-s-104">
     <span class="eyebrow">Deterministic Local Recommender</span>
-    <h1 class="editorial-title" style="font-size:2.8rem;margin:8px 0 24px;">Find Your Drink</h1>
+    <h1 class="editorial-title u-s-105">Find Your Drink</h1>
 
-    <form method="get" action="{% url 'menu:find_your_drink' %}" style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;margin-bottom:36px;">
-      <div class="editorial-split" style="gap:20px;">
+    <form class="u-s-106" method="get" action="{% url 'menu:find_your_drink' %}">
+      <div class="editorial-split u-s-107">
         <div class="form-group">
           <label for="id_temp" class="form-label">Temperature</label>
           <select id="id_temp" name="temperature" class="form-input">
@@ -50,14 +50,14 @@
     </form>
 
     {% if submitted %}
-    <h2 class="editorial-title" style="font-size:2rem;margin-bottom:20px;">Recommended for You</h2>
+    <h2 class="editorial-title u-s-108">Recommended for You</h2>
     <div class="menu-editorial-grid">
       {% for item in recommendations %}
       <article class="menu-entry">
         <span class="eyebrow">{{ item.category.name }}</span>
-        <h3 class="editorial-title" style="font-size:1.4rem;margin:6px 0;">{{ item.name }}</h3>
-        <p style="font-size:0.9rem;color:var(--mocha);">{{ item.description }}</p>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 class="editorial-title u-s-109">{{ item.name }}</h3>
+        <p class="u-s-110">{{ item.description }}</p>
+        <div class="u-s-014">
           <strong class="menu-entry-price">₹{{ item.price_rupees|floatformat:0 }}</strong>
           <a href="{% url 'menu:detail' item.slug %}" class="btn btn-primary btn-sm">Customize &amp; Add</a>
         </div>

@@ -1,5 +1,7 @@
 """Private staff dashboard views with strict RBAC, session revocation, and payment-safe transitions."""
 
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
@@ -26,25 +28,47 @@ Role = StaffUser.Role
 @staff_mfa_required
 @require_GET
 def dashboard_index_view(request):
-    total_orders = Order.objects.count()
-    confirmed_revenue_paise = (
-        Order.objects.exclude(status__in=[Order.Status.PENDING_PAYMENT, Order.Status.CANCELLED, Order.Status.EXPIRED])
-        .aggregate(total=Sum("total_paise"))
-        .get("total")
-        or 0
+    user = request.user
+    can_view_orders = user.has_role(Role.SUPER_ADMIN, Role.MANAGER, Role.ORDER_STAFF, Role.AUDITOR)
+    can_view_reservations = user.has_role(Role.SUPER_ADMIN, Role.MANAGER, Role.RESERVATION_STAFF, Role.AUDITOR)
+
+    total_orders = Order.objects.count() if can_view_orders else None
+    confirmed_revenue_rupees = None
+    recent_orders = Order.objects.order_by("-created_at")[:8] if can_view_orders else []
+    if can_view_orders:
+        confirmed_revenue_paise = (
+            Payment.objects.filter(
+                status=Payment.Status.CAPTURED,
+                order__status__in=[
+                    Order.Status.CONFIRMED,
+                    Order.Status.PREPARING,
+                    Order.Status.READY,
+                    Order.Status.COMPLETED,
+                ],
+            )
+            .aggregate(total=Sum("amount_paise"))
+            .get("total")
+            or 0
+        )
+        confirmed_revenue_rupees = (Decimal(confirmed_revenue_paise) / Decimal("100")).quantize(Decimal("0.01"))
+
+    active_reservations = (
+        Reservation.objects.filter(status__in=[Reservation.Status.PENDING, Reservation.Status.CONFIRMED]).count()
+        if can_view_reservations
+        else None
     )
-    active_reservations = Reservation.objects.filter(
-        status__in=[Reservation.Status.PENDING, Reservation.Status.CONFIRMED]
-    ).count()
-    recent_orders = Order.objects.order_by("-created_at")[:8]
-    recent_reservations = Reservation.objects.select_related("table").order_by("-created_at")[:8]
+    recent_reservations = (
+        Reservation.objects.select_related("table").order_by("-created_at")[:8] if can_view_reservations else []
+    )
 
     return render(
         request,
         "dashboard/index.html",
         {
+            "can_view_orders": can_view_orders,
+            "can_view_reservations": can_view_reservations,
             "total_orders": total_orders,
-            "confirmed_revenue_rupees": confirmed_revenue_paise / 100.0,
+            "confirmed_revenue_rupees": confirmed_revenue_rupees,
             "active_reservations": active_reservations,
             "recent_orders": recent_orders,
             "recent_reservations": recent_reservations,
@@ -190,11 +214,16 @@ def menu_update_item_view(request, item_id: int):
     is_available = request.POST.get("is_available") == "on"
 
     try:
-        price_val = int(float(price_rupees_raw) * 100)
+        dec_price = Decimal(price_rupees_raw)
+        if not dec_price.is_finite():
+            raise ValueError("Enter a valid finite price.")
+        if dec_price.as_tuple().exponent < -2:
+            raise ValueError("Price may have at most 2 decimal places.")
+        price_val = int((dec_price * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         if price_val < 100 or price_val > 1000000:
             raise ValueError("Price must be between ₹1 and ₹10,000.")
-    except ValueError as exc:
-        messages.error(request, str(exc))
+    except (InvalidOperation, ValueError) as exc:
+        messages.error(request, str(exc) if isinstance(exc, ValueError) else "Enter a valid numeric price.")
         return redirect("dashboard:menu")
 
     item.price_paise = price_val

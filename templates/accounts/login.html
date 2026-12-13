@@ -4,15 +4,15 @@
 
 {% block content %}
 <section class="section">
-  <div class="container" style="max-width:460px;">
+  <div class="container u-s-001">
     <span class="eyebrow">Private Staff Portal</span>
-    <h1 class="editorial-title" style="font-size:2.4rem;margin:8px 0 20px;">Staff Sign In</h1>
+    <h1 class="editorial-title u-s-002">Staff Sign In</h1>
 
     {% if error_message %}
     <div class="flash-item" role="alert">{{ error_message }}</div>
     {% endif %}
 
-    <form method="post" action="{% url 'accounts:login' %}" style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
+    <form class="u-s-003" method="post" action="{% url 'accounts:login' %}">
       {% csrf_token %}
       <div class="form-group">
         <label for="id_username" class="form-label">Username</label>
@@ -22,7 +22,7 @@
         <label for="id_password" class="form-label">Password</label>
         {{ form.password }}
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      <button type="submit" class="btn btn-primary u-s-004">Sign In</button>
     </form>
   </div>
 </section>

@@ -1,8 +1,8 @@
 {% extends "dashboard/base_dashboard.html" %}
 
 {% block dashboard_body %}
-<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:12px;">Administrative Audit Logs</h2>
-<table class="data-table" style="margin-bottom:32px;">
+<h2 class="editorial-title u-s-101">Administrative Audit Logs</h2>
+<table class="data-table u-s-082">
   <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Correlation ID</th></tr></thead>
   <tbody>
     {% for a in audits %}
@@ -13,7 +13,7 @@
   </tbody>
 </table>
 
-<h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:12px;">Security Events</h2>
+<h2 class="editorial-title u-s-101">Security Events</h2>
 <table class="data-table">
   <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>Path</th><th>Correlation ID</th></tr></thead>
   <tbody>
