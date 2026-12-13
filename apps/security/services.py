@@ -165,6 +165,12 @@ def verify_turnstile(token: str, remote_ip: str = "", expected_action: str = "",
 
     secret = getattr(settings, "TURNSTILE_SECRET_KEY", "")
     if not secret or not token:
+        log_security_event(
+            "turnstile_verify_reason",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"reason": "missing_secret" if not secret else "missing_token", "expected_action": expected_action},
+        )
         return False
 
     try:
@@ -174,23 +180,55 @@ def verify_turnstile(token: str, remote_ip: str = "", expected_action: str = "",
             timeout=5,
         )
         data = resp.json()
-    except Exception:
+    except Exception as exc:
+        log_security_event(
+            "turnstile_verify_reason",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"reason": "request_error", "error_type": type(exc).__name__},
+        )
         return False
 
     if not data.get("success", False):
+        error_codes = data.get("error-codes") or []
+        log_security_event(
+            "turnstile_verify_reason",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"reason": "siteverify_failed", "error_codes": ",".join(str(c) for c in error_codes[:5])},
+        )
         return False
 
     expected_hosts = [h.lower() for h in getattr(settings, "TURNSTILE_EXPECTED_HOSTNAMES", [])]
     returned_host = (data.get("hostname") or "").strip().lower()
     if expected_hosts:
         if returned_host not in expected_hosts:
+            log_security_event(
+                "turnstile_verify_reason",
+                severity=SecurityEvent.Severity.WARNING,
+                request=request,
+                details={"reason": "hostname_mismatch", "returned_host": returned_host},
+            )
             return False
     elif not getattr(settings, "DEBUG", False) and request is not None:
         request_host = request.get_host().split(":")[0].strip().lower()
         if not returned_host or returned_host != request_host:
+            log_security_event(
+                "turnstile_verify_reason",
+                severity=SecurityEvent.Severity.WARNING,
+                request=request,
+                details={"reason": "hostname_mismatch", "returned_host": returned_host, "request_host": request_host},
+            )
             return False
 
-    if expected_action and data.get("action") != expected_action:
+    returned_action = data.get("action") or ""
+    if expected_action and returned_action != expected_action:
+        log_security_event(
+            "turnstile_verify_reason",
+            severity=SecurityEvent.Severity.WARNING,
+            request=request,
+            details={"reason": "action_mismatch", "returned_action": returned_action, "expected_action": expected_action},
+        )
         return False
 
     return True
