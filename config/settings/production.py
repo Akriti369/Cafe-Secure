@@ -24,10 +24,17 @@ if not _db_url_raw.startswith(("postgres://", "postgresql://")):
     raise ValueError("Production DATABASE_URL must be a PostgreSQL connection string.")
 
 _db_url = urlparse(_db_url_raw)
+_sslrootcert = os.environ.get("DB_SSLROOTCERT", "").strip()
+_default_sslmode = "verify-full" if _sslrootcert else "require"
+_db_sslmode = os.environ.get("DB_SSLMODE", _default_sslmode).strip().lower()
+if _db_sslmode in ("disable", "allow", "prefer"):
+    raise ValueError("Production DB_SSLMODE must enforce TLS (require, verify-ca, or verify-full).")
 _db_options = {
     "connect_timeout": 5,
-    "sslmode": os.environ.get("DB_SSLMODE", "prefer"),
+    "sslmode": _db_sslmode,
 }
+if _sslrootcert:
+    _db_options["sslrootcert"] = _sslrootcert
 if "-pooler." not in _db_url_raw:
     _db_options["options"] = "-c statement_timeout=10000 -c idle_in_transaction_session_timeout=15000"
 
@@ -60,11 +67,26 @@ TURNSTILE_ENABLED = env_bool("TURNSTILE_ENABLED", True)  # noqa: F405
 if not TURNSTILE_ENABLED or not os.environ.get("TURNSTILE_SECRET_KEY"):
     raise ValueError("Cloudflare Turnstile must be enabled and configured in production.")
 
+if CF_ACCESS_ENABLED and (not CF_ACCESS_TEAM_DOMAIN or not CF_ACCESS_AUD):  # noqa: F405
+    raise ValueError("CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD are mandatory when CF_ACCESS_ENABLED=True.")
+
+if "*" in STAFF_ALLOWED_HOSTS:  # noqa: F405
+    raise ValueError("STAFF_ALLOWED_HOSTS must not contain wildcards in production.")
+
 if os.environ.get("VERCEL") and not (STATIC_ROOT / "staticfiles.json").exists():  # noqa: F405
     WHITENOISE_USE_FINDERS = True
-    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
+    _staticfiles_backend = "django.contrib.staticfiles.storage.StaticFilesStorage"
 else:
-    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    _staticfiles_backend = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": _staticfiles_backend,
+    },
+}
 
 # Trusted proxy SSL header
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -74,7 +96,6 @@ SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)  # noqa: F405
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
-SECURE_HSTS_SECONDS = 2592000
-SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-SECURE_HSTS_PRELOAD = False
-SECURE_BROWSER_XSS_FILTER = True
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)  # noqa: F405
+SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)  # noqa: F405

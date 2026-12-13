@@ -14,6 +14,8 @@ from jwt import PyJWKClient
 import requests
 from django.conf import settings
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 from .models import AuditLog, SecurityEvent
 
@@ -55,11 +57,45 @@ def _is_trusted_proxy(remote_addr: str) -> bool:
     return False
 
 
+_PHONE_NORMALIZED_RE = re.compile(r"^\+?[1-9][0-9]{7,14}$")
+_IN_MOBILE_10_RE = re.compile(r"^[6-9][0-9]{9}$")
+
+
+def normalize_and_validate_contact(raw_value: str) -> str:
+    """Validate and canonically normalize customer email (lowercase) or phone number (E.164-compatible)."""
+    value = (raw_value or "").strip()
+    if not value:
+        raise ValidationError("Enter a valid phone number or email address.")
+
+    if "@" in value:
+        email = value.lower()
+        validate_email(email)
+        return email
+
+    compact = re.sub(r"[\s\-().]+", "", value)
+    if compact.startswith("00"):
+        compact = "+" + compact[2:]
+
+    # Canonicalize equivalent Indian mobile formats to +91XXXXXXXXXX
+    if _IN_MOBILE_10_RE.match(compact):
+        return f"+91{compact}"
+    if len(compact) == 11 and compact.startswith("0") and _IN_MOBILE_10_RE.match(compact[1:]):
+        return f"+91{compact[1:]}"
+    if len(compact) == 12 and compact.startswith("91") and _IN_MOBILE_10_RE.match(compact[2:]):
+        return f"+{compact}"
+
+    if not _PHONE_NORMALIZED_RE.match(compact):
+        raise ValidationError("Enter a valid phone number (8-15 digits) or email address.")
+    return compact
+
+
 def get_client_ip(request) -> str:
     """Only trust proxy headers (Cloudflare / Vercel) when REMOTE_ADDR is in TRUSTED_PROXY_IPS."""
     remote_addr = (request.META.get("REMOTE_ADDR") or "").strip()[:45]
     if _is_trusted_proxy(remote_addr):
-        header_candidates = [request.META.get("HTTP_CF_CONNECTING_IP")]
+        header_candidates = []
+        if getattr(settings, "CF_ACCESS_ENABLED", False) or getattr(settings, "TRUST_CF_CONNECTING_IP", False):
+            header_candidates.append(request.META.get("HTTP_CF_CONNECTING_IP"))
         if getattr(settings, "IS_VERCEL", False):
             vercel_xff = request.META.get("HTTP_X_VERCEL_FORWARDED_FOR") or ""
             header_candidates.append(vercel_xff.split(",")[0] if vercel_xff else "")
@@ -144,11 +180,17 @@ def verify_turnstile(token: str, remote_ip: str = "", expected_action: str = "",
     if not data.get("success", False):
         return False
 
-    expected_hosts = getattr(settings, "TURNSTILE_EXPECTED_HOSTNAMES", [])
-    if expected_hosts and data.get("hostname") not in expected_hosts:
-        return False
+    expected_hosts = [h.lower() for h in getattr(settings, "TURNSTILE_EXPECTED_HOSTNAMES", [])]
+    returned_host = (data.get("hostname") or "").strip().lower()
+    if expected_hosts:
+        if returned_host not in expected_hosts:
+            return False
+    elif not getattr(settings, "DEBUG", False) and request is not None:
+        request_host = request.get_host().split(":")[0].strip().lower()
+        if not returned_host or returned_host != request_host:
+            return False
 
-    if expected_action and data.get("action") and data.get("action") != expected_action:
+    if expected_action and data.get("action") != expected_action:
         return False
 
     return True

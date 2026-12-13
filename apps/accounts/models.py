@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 import hashlib
+import hmac
 import secrets
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -66,8 +67,12 @@ class StaffUser(AbstractUser):
 
     def consume_recovery_code(self, code: str) -> bool:
         digest = hashlib.sha256(code.strip().upper().encode("utf-8")).hexdigest()
-        if digest in self.recovery_code_hashes:
-            self.recovery_code_hashes = [h for h in self.recovery_code_hashes if h != digest]
+        matched_hash = None
+        for stored_hash in self.recovery_code_hashes:
+            if isinstance(stored_hash, str) and hmac.compare_digest(stored_hash, digest):
+                matched_hash = stored_hash
+        if matched_hash is not None:
+            self.recovery_code_hashes = [h for h in self.recovery_code_hashes if h != matched_hash]
             self.save(update_fields=["recovery_code_hashes"])
             return True
         return False

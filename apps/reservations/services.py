@@ -1,14 +1,15 @@
 """Concurrency-safe reservation allocation, hold expiry, and state-transition enforcement."""
 
 from datetime import date, datetime, time, timedelta
+import hashlib
 import secrets
 
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.security.services import generate_scoped_token
+from apps.security.services import generate_scoped_token, normalize_and_validate_contact
 
 from .models import CafeTable, Reservation
 
@@ -123,6 +124,7 @@ def create_reservation(
     Returns (Reservation, raw_view_token, raw_cancel_token).
     """
     validate_reservation_window(res_date, slot, guest_count)
+    normalized_contact = normalize_and_validate_contact(customer_contact)
 
     hold_minutes = getattr(settings, "RESERVATION_HOLD_MINUTES", 15)
     daily_quota = getattr(settings, "RESERVATION_DAILY_CONTACT_QUOTA", 3)
@@ -136,6 +138,12 @@ def create_reservation(
 
     try:
         with transaction.atomic():
+            if connection.vendor == "postgresql":
+                lock_digest = hashlib.sha256(f"res_quota:{res_date.isoformat()}:{normalized_contact}".encode("utf-8")).digest()
+                lock_key = int.from_bytes(lock_digest[:8], byteorder="big", signed=True)
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_advisory_xact_lock(%s)", [lock_key])
+
             now = timezone.now()
             expire_stale_holds(now=now)
 
@@ -143,7 +151,7 @@ def create_reservation(
                 Reservation.objects.filter(
                     reservation_date=res_date,
                     time_slot=slot,
-                    customer_contact=customer_contact,
+                    customer_contact=normalized_contact,
                 )
                 .filter(
                     Q(status=Reservation.Status.CONFIRMED)
@@ -157,7 +165,7 @@ def create_reservation(
             active_day_count = (
                 Reservation.objects.filter(
                     reservation_date=res_date,
-                    customer_contact=customer_contact,
+                    customer_contact=normalized_contact,
                 )
                 .filter(
                     Q(status=Reservation.Status.CONFIRMED)
@@ -216,7 +224,7 @@ def create_reservation(
                 guest_count=guest_count,
                 seating_preference=seating_preference,
                 customer_name=customer_name.strip(),
-                customer_contact=customer_contact.strip(),
+                customer_contact=normalized_contact,
                 contact_verified=contact_verified,
                 notes=notes.strip(),
                 status=Reservation.Status.PENDING,

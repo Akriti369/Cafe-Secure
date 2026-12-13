@@ -13,7 +13,7 @@
   <div class="container editorial-split">
     <div>
       <span class="eyebrow">No Account Required</span>
-      <h1 class="editorial-title" style="font-size:2.6rem;margin:8px 0 24px;">Guest Checkout</h1>
+      <h1 class="editorial-title u-s-076">Guest Checkout</h1>
 
       <form method="post" action="{% url 'orders:checkout' %}">
         {% csrf_token %}
@@ -48,18 +48,18 @@
         </div>
 
         {% if TURNSTILE_ENABLED %}
-        <div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" style="margin-bottom:18px;"></div>
+        <div class="cf-turnstile u-s-007" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-action="checkout"></div>
         {% endif %}
 
         <button type="submit" class="btn btn-primary">Place Order</button>
       </form>
     </div>
 
-    <div style="background:var(--ivory);border:1px solid var(--border-subtle);padding:28px;">
-      <h2 class="editorial-title" style="font-size:1.8rem;margin-bottom:16px;">Order Summary</h2>
+    <div class="u-s-003">
+      <h2 class="editorial-title u-s-085">Order Summary</h2>
       {% for line in cart.lines %}
       <div class="bag-line">
-        <div style="display:flex;justify-content:space-between;">
+        <div class="u-s-139">
           <strong>{{ line.quantity }}x {{ line.item_name }}</strong>
           <span>₹{{ line.line_total_rupees|floatformat:2 }}</span>
         </div>
@@ -68,9 +68,9 @@
         {% endif %}
       </div>
       {% endfor %}
-      <p style="display:flex;justify-content:space-between;margin-top:16px;"><span>Subtotal</span><span>₹{{ cart.subtotal_rupees|floatformat:2 }}</span></p>
-      <p style="display:flex;justify-content:space-between;"><span>GST (5%)</span><span>₹{{ cart.tax_rupees|floatformat:2 }}</span></p>
-      <p style="display:flex;justify-content:space-between;font-size:1.2rem;"><strong>Server-Verified Total</strong><strong>₹{{ cart.total_rupees|floatformat:2 }}</strong></p>
+      <p class="u-s-140"><span>Subtotal</span><span>₹{{ cart.subtotal_rupees|floatformat:2 }}</span></p>
+      <p class="u-s-139"><span>GST (5%)</span><span>₹{{ cart.tax_rupees|floatformat:2 }}</span></p>
+      <p class="u-s-141"><strong>Server-Verified Total</strong><strong>₹{{ cart.total_rupees|floatformat:2 }}</strong></p>
     </div>
   </div>
 </section>

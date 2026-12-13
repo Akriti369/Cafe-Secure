@@ -1,5 +1,6 @@
 """Server-authoritative session cart service. Never trusts client-supplied prices."""
 
+from decimal import Decimal
 import hashlib
 import json
 
@@ -130,9 +131,9 @@ def get_cart_summary(request) -> dict:
             "subtotal_paise": 0,
             "tax_paise": 0,
             "total_paise": 0,
-            "subtotal_rupees": 0.0,
-            "tax_rupees": 0.0,
-            "total_rupees": 0.0,
+            "subtotal_rupees": Decimal("0.00"),
+            "tax_rupees": Decimal("0.00"),
+            "total_rupees": Decimal("0.00"),
         }
 
     item_ids = {entry["item_id"] for entry in raw_cart.values() if isinstance(entry, dict) and "item_id" in entry}
@@ -185,9 +186,9 @@ def get_cart_summary(request) -> dict:
                 "option_labels": [f"{o.group.name}: {o.name}" for o in selected_options],
                 "quantity": qty,
                 "unit_paise": unit_paise,
-                "unit_rupees": unit_paise / 100.0,
+                "unit_rupees": (Decimal(unit_paise) / Decimal("100")).quantize(Decimal("0.01")),
                 "line_total_paise": line_total_paise,
-                "line_total_rupees": line_total_paise / 100.0,
+                "line_total_rupees": (Decimal(line_total_paise) / Decimal("100")).quantize(Decimal("0.01")),
             }
         )
 
@@ -201,7 +202,7 @@ def get_cart_summary(request) -> dict:
         "subtotal_paise": subtotal_paise,
         "tax_paise": tax_paise,
         "total_paise": total_paise,
-        "subtotal_rupees": subtotal_paise / 100.0,
-        "tax_rupees": tax_paise / 100.0,
-        "total_rupees": total_paise / 100.0,
+        "subtotal_rupees": (Decimal(subtotal_paise) / Decimal("100")).quantize(Decimal("0.01")),
+        "tax_rupees": (Decimal(tax_paise) / Decimal("100")).quantize(Decimal("0.01")),
+        "total_rupees": (Decimal(total_paise) / Decimal("100")).quantize(Decimal("0.01")),
     }

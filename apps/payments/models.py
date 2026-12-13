@@ -1,5 +1,7 @@
 """Payment and processed webhook event models with strict state machine."""
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.db import models
 
@@ -29,7 +31,8 @@ class Payment(models.Model):
         Status.CREATED: {Status.AUTHORIZED, Status.CAPTURED, Status.FAILED},
         Status.AUTHORIZED: {Status.CAPTURED, Status.FAILED},
         Status.CAPTURED: {Status.REFUNDED},
-        Status.FAILED: set(),
+        # A failed attempt must not block reconciliation of a subsequent legitimate capture.
+        Status.FAILED: {Status.AUTHORIZED, Status.CAPTURED},
         Status.REFUNDED: set(),
     }
 
@@ -73,8 +76,8 @@ class Payment(models.Model):
         return f"Payment {self.razorpay_order_id} [{self.status}]"
 
     @property
-    def amount_rupees(self) -> float:
-        return self.amount_paise / 100.0
+    def amount_rupees(self) -> Decimal:
+        return (Decimal(self.amount_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     def transition_to(self, new_status: str) -> None:
         if new_status == self.status:
@@ -83,6 +86,26 @@ class Payment(models.Model):
             raise ValueError(f"Invalid payment transition from {self.status} to {new_status}.")
         self.status = new_status
         self.save(update_fields=["status", "updated_at"])
+
+
+class PaymentAttempt(models.Model):
+    """Immutable-history ledger of every Razorpay order attempt for delayed capture reconciliation."""
+
+    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name="attempts")
+    razorpay_order_id = models.CharField(max_length=64, unique=True, db_index=True)
+    razorpay_payment_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    amount_paise = models.PositiveIntegerField()
+    currency = models.CharField(max_length=8, default="INR")
+    status = models.CharField(max_length=16, choices=Payment.Status.choices, default=Payment.Status.CREATED, db_index=True)
+    payment_mode = models.CharField(max_length=16, choices=Payment.Mode.choices, default=Payment.Mode.UNKNOWN)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"Attempt {self.razorpay_order_id} [{self.status}]"
 
 
 class ProcessedWebhookEvent(models.Model):

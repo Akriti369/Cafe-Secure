@@ -6,18 +6,18 @@
 {% block content %}
 <section class="hero-subpage">
   <img src="{% static 'images/patterns/wavy-checkerboard.svg' %}" class="hero-checkerboard-ribbon" alt="" aria-hidden="true">
-  <div class="container" style="text-align:center;">
+  <div class="container u-s-045">
     <span class="handwritten-note">✦ polaroid scrapbook</span>
-    <h1 class="editorial-title" style="font-size:clamp(2.3rem, 4.8vw, 3.4rem);margin:6px 0 10px;">
+    <h1 class="editorial-title u-s-059">
       Little moments at {{ CAFE.name }}.
     </h1>
-    <p style="color:var(--chocolate);max-width:52ch;margin:0 auto;">
+    <p class="u-s-060">
       Representative café mood &amp; menu photography — click any Polaroid to view in full.
     </p>
   </div>
 </section>
 
-<section class="section" style="padding-top:24px;">
+<section class="section u-s-061">
   <div class="container">
     <div class="masonry-gallery">
       <div class="polaroid-card" tabindex="0" role="button" data-lightbox-src="{% static 'images/real-hot-coffee.jpg' %}" data-lightbox-caption="Warm latte art poured fresh — Coffee">
@@ -63,7 +63,7 @@
 <div id="gallery-lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Gallery Image Preview" aria-hidden="true">
   <div class="lightbox-content">
     <img id="lightbox-img" src="" alt="">
-    <p id="lightbox-caption" class="polaroid-caption" style="margin-bottom:14px;"></p>
+    <p id="lightbox-caption" class="polaroid-caption u-s-062"></p>
     <button type="button" id="lightbox-close" class="btn btn-primary btn-sm">Close (Esc)</button>
   </div>
 </div>

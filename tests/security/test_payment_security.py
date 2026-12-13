@@ -284,10 +284,11 @@ def test_pay_at_cafe_requires_explicit_staff_payment_record(client, seeded_cafe)
         status=Order.Status.CONFIRMED,
         payment_method=Order.PaymentMethod.PAY_AT_CAFE,
     )
-    # Even COMPLETED without explicit payment record must NOT yield a paid receipt
+    # Unpaid PAY_AT_CAFE order cannot be marked COMPLETED and must NOT yield a paid receipt
     order.transition_to(Order.Status.PREPARING)
     order.transition_to(Order.Status.READY)
-    order.transition_to(Order.Status.COMPLETED)
+    with pytest.raises(ValueError, match="unpaid"):
+        order.transition_to(Order.Status.COMPLETED)
 
     assert order.is_paid() is False
     assert client.get(reverse("orders:receipt", kwargs={"token": token})).status_code == 403
@@ -312,6 +313,8 @@ def test_pay_at_cafe_requires_explicit_staff_payment_record(client, seeded_cafe)
     s.save()
     mark_resp = client.post(reverse("dashboard:order_mark_paid", kwargs={"order_code": order.order_code}), {"payment_method": "UPI_COUNTER"})
     assert mark_resp.status_code == 302
+    order.refresh_from_db()
+    order.transition_to(Order.Status.COMPLETED)
 
     order.refresh_from_db()
     assert order.is_paid() is True

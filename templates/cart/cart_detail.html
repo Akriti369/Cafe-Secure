@@ -4,31 +4,31 @@
 
 {% block content %}
 <section class="section">
-  <div class="container" style="max-width:940px;">
+  <div class="container u-s-022">
     <span class="eyebrow">Guest Order</span>
-    <h1 class="editorial-title" style="font-size:2.7rem;margin:10px 0 24px;">Your Shopping Bag</h1>
+    <h1 class="editorial-title u-s-023">Your Shopping Bag</h1>
 
     {% if cart.lines %}
-    <div class="editorial-split" style="grid-template-columns:1.4fr 0.9fr;align-items:start;gap:28px;">
-      <div class="form-card" style="padding:20px 24px;">
+    <div class="editorial-split u-s-024">
+      <div class="form-card u-s-025">
         {% for line in cart.lines %}
         <div class="bag-line">
           <div class="bag-line-top">
             <div>
-              <strong style="font-size:1.05rem;">{{ line.item_name }}</strong>
+              <strong class="u-s-026">{{ line.item_name }}</strong>
               {% if line.option_labels %}
               <div class="bag-line-opts">{{ line.option_labels|join:" · " }}</div>
               {% endif %}
-              <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">₹{{ line.unit_rupees|floatformat:2 }} each</div>
+              <div class="u-s-027">₹{{ line.unit_rupees|floatformat:2 }} each</div>
             </div>
-            <strong class="bag-line-price" style="font-size:1.1rem;">₹{{ line.line_total_rupees|floatformat:2 }}</strong>
+            <strong class="bag-line-price u-s-028">₹{{ line.line_total_rupees|floatformat:2 }}</strong>
           </div>
 
           <div class="bag-line-controls">
-            <form method="post" action="{% url 'cart:update' %}" style="display:flex;gap:8px;align-items:center;">
+            <form class="u-s-029" method="post" action="{% url 'cart:update' %}">
               {% csrf_token %}
               <input type="hidden" name="line_key" value="{{ line.line_key }}">
-              <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="20" class="form-input" style="width:76px;padding:6px 10px;">
+              <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="20" class="form-input u-s-030">
               <button type="submit" class="btn btn-secondary btn-sm">Update</button>
             </form>
             <form method="post" action="{% url 'cart:remove' %}">
@@ -41,20 +41,20 @@
         {% endfor %}
       </div>
 
-      <div class="story-card" style="background:var(--ice-blue);">
-        <span class="eyebrow" style="background:var(--white);">Order Summary</span>
-        <h2 class="editorial-title" style="font-size:1.6rem;margin:10px 0 18px;">Pricing Breakdown</h2>
-        <p style="display:flex;justify-content:space-between;margin:0 0 8px;"><span>Subtotal</span><strong>₹{{ cart.subtotal_rupees|floatformat:2 }}</strong></p>
-        <p style="display:flex;justify-content:space-between;margin:0 0 12px;"><span>GST (5%)</span><strong>₹{{ cart.tax_rupees|floatformat:2 }}</strong></p>
-        <hr style="border:none;border-top:1px solid var(--mist-blue);margin:12px 0;">
-        <p style="display:flex;justify-content:space-between;margin:0 0 20px;font-size:1.2rem;"><strong>Total</strong><strong style="color:var(--coffee);">₹{{ cart.total_rupees|floatformat:2 }}</strong></p>
-        <a href="{% url 'orders:checkout' %}" class="btn btn-primary" style="width:100%;">Proceed to Guest Checkout</a>
-        <a href="{% url 'menu:list' %}" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;">Add More Items</a>
+      <div class="story-card u-s-031">
+        <span class="eyebrow u-s-032">Order Summary</span>
+        <h2 class="editorial-title u-s-033">Pricing Breakdown</h2>
+        <p class="u-s-034"><span>Subtotal</span><strong>₹{{ cart.subtotal_rupees|floatformat:2 }}</strong></p>
+        <p class="u-s-035"><span>GST (5%)</span><strong>₹{{ cart.tax_rupees|floatformat:2 }}</strong></p>
+        <hr class="u-s-036">
+        <p class="u-s-037"><strong>Total</strong><strong class="u-s-038">₹{{ cart.total_rupees|floatformat:2 }}</strong></p>
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary u-s-004">Proceed to Guest Checkout</a>
+        <a href="{% url 'menu:list' %}" class="btn btn-outline btn-sm u-s-039">Add More Items</a>
       </div>
     </div>
     {% else %}
-    <div class="story-card" style="text-align:center;max-width:520px;">
-      <p style="color:var(--muted);margin-bottom:20px;">Your shopping bag is currently empty.</p>
+    <div class="story-card u-s-040">
+      <p class="u-s-041">Your shopping bag is currently empty.</p>
       <a href="{% url 'menu:list' %}" class="btn btn-primary">Explore Menu</a>
     </div>
     {% endif %}

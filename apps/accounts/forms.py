@@ -27,3 +27,16 @@ class MfaVerifyForm(forms.Form):
             }
         ),
     )
+
+
+class MfaReenrollForm(MfaVerifyForm):
+    current_password = forms.CharField(
+        max_length=128,
+        widget=forms.PasswordInput(
+            attrs={
+                "autocomplete": "current-password",
+                "placeholder": "Confirm your current password",
+                "class": "form-input",
+            }
+        ),
+    )

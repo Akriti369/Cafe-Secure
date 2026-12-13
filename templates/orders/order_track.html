@@ -5,10 +5,10 @@
 {% block content %}
 <section class="section">
   <div class="container receipt-wrap">
-    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+    <div class="no-print u-s-093">
       <div>
         <span class="eyebrow">Order Status</span>
-        <h1 class="editorial-title" style="font-size:2.4rem;margin:6px 0 4px;">Order {{ order.order_code }}</h1>
+        <h1 class="editorial-title u-s-142">Order {{ order.order_code }}</h1>
       </div>
       {% if is_paid %}
       <a href="{% url 'orders:receipt' tracking_token %}" class="btn btn-primary">Open / Print Paid Receipt (PDF)</a>
@@ -16,23 +16,23 @@
     </div>
 
     {% if not is_paid %}
-    <div class="form-card" role="alert" style="border-left:4px solid var(--burnt-orange);">
-      <p style="margin:0 0 8px;"><strong>UNPAID — NOT A PAYMENT RECEIPT</strong></p>
-      <p style="margin:0 0 12px;color:var(--chocolate);">
+    <div class="form-card u-s-143" role="alert">
+      <p class="u-s-144"><strong>UNPAID — NOT A PAYMENT RECEIPT</strong></p>
+      <p class="u-s-145">
         <strong>Status:</strong> {{ order.get_status_display }} · {{ order.get_order_type_display }} · {{ order.get_payment_method_display }}
       </p>
       {% if order.payment_method == "PAY_AT_CAFE" %}
-      <p style="margin:0;color:var(--muted);">
+      <p class="u-s-146">
         Please complete payment of ₹{{ order.total_rupees|floatformat:2 }} at the {{ CAFE.location_name }} counter. Your official bill/receipt will be available once staff confirms payment.
       </p>
       {% else %}
-      <p style="margin:0;color:var(--muted);">
+      <p class="u-s-146">
         Payment has not been verified yet. No bill or receipt is generated until payment is captured.
       </p>
       {% endif %}
     </div>
     {% else %}
-    <div class="flash-item" style="margin-bottom:16px;border-left:4px solid var(--forest);">
+    <div class="flash-item u-s-147">
       <strong>PAYMENT VERIFIED (PAID)</strong>
       {% if payment %} · Method: {{ payment.get_payment_method_display }} · Ref: {{ payment.razorpay_payment_id|default:payment.razorpay_order_id }}{% endif %}
     </div>
@@ -43,11 +43,11 @@
       {% endif %}
       <div class="receipt-header">
         <div>
-          <strong class="brand-hindi" style="font-size:1.6rem;color:var(--forest);">{{ CAFE.name }}</strong>
-          <div style="font-size:0.86rem;color:var(--chocolate);">{{ CAFE.location_name }} · {{ CAFE.address }}</div>
-          <div style="font-size:0.82rem;color:var(--muted);">{{ CAFE.contact_phone }} · {{ CAFE.contact_email }}</div>
+          <strong class="brand-hindi u-s-148">{{ CAFE.name }}</strong>
+          <div class="u-s-149">{{ CAFE.location_name }} · {{ CAFE.address }}</div>
+          <div class="u-s-150">{{ CAFE.contact_phone }} · {{ CAFE.contact_email }}</div>
         </div>
-        <div style="text-align:right;font-size:0.86rem;">
+        <div class="u-s-151">
           <div><strong>Bill No:</strong> {{ order.order_code }}</div>
           <div><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</div>
           <div><strong>Status:</strong> {{ order.get_status_display }}</div>
@@ -60,7 +60,7 @@
         <span><strong>Payment:</strong> {{ payment.get_payment_method_display|default:order.get_payment_method_display }}</span>
       </div>
 
-      <h2 class="editorial-title" style="font-size:1.45rem;margin:16px 0 10px;">Verified Paid Bill</h2>
+      <h2 class="editorial-title u-s-152">Verified Paid Bill</h2>
       {% for item in order.items.all %}
       <div class="bag-line receipt-line">
         <div>

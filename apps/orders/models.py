@@ -1,5 +1,7 @@
 """Guest order and order item models with payment-dependent state machine."""
 
+from decimal import Decimal
+
 from django.db import models
 
 from apps.menu.models import MenuItem
@@ -64,16 +66,16 @@ class Order(models.Model):
         return f"{self.order_code} ({self.status})"
 
     @property
-    def subtotal_rupees(self) -> float:
-        return self.subtotal_paise / 100.0
+    def subtotal_rupees(self) -> Decimal:
+        return (Decimal(self.subtotal_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     @property
-    def tax_rupees(self) -> float:
-        return self.tax_paise / 100.0
+    def tax_rupees(self) -> Decimal:
+        return (Decimal(self.tax_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     @property
-    def total_rupees(self) -> float:
-        return self.total_paise / 100.0
+    def total_rupees(self) -> Decimal:
+        return (Decimal(self.total_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     def has_captured_payment(self) -> bool:
         payment = getattr(self, "payment", None)
@@ -99,6 +101,9 @@ class Order(models.Model):
             self.Status.READY,
             self.Status.COMPLETED,
         ):
+            return self.has_captured_payment()
+        # Pay-at-Café orders require an explicit recorded payment before marking COMPLETED
+        if self.payment_method == self.PaymentMethod.PAY_AT_CAFE and new_status == self.Status.COMPLETED:
             return self.has_captured_payment()
         return True
 
@@ -129,9 +134,9 @@ class OrderItem(models.Model):
         return f"{self.quantity}x {self.item_name}"
 
     @property
-    def unit_price_rupees(self) -> float:
-        return self.unit_price_paise / 100.0
+    def unit_price_rupees(self) -> Decimal:
+        return (Decimal(self.unit_price_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     @property
-    def line_total_rupees(self) -> float:
-        return self.line_total_paise / 100.0
+    def line_total_rupees(self) -> Decimal:
+        return (Decimal(self.line_total_paise) / Decimal("100")).quantize(Decimal("0.01"))

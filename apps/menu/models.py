@@ -1,5 +1,7 @@
 """Menu, category, and server-authoritative customization models."""
 
+from decimal import Decimal
+
 from django.db import models
 
 
@@ -79,8 +81,8 @@ class MenuItem(models.Model):
         return f"{self.name} (₹{self.price_rupees:.0f})"
 
     @property
-    def price_rupees(self) -> float:
-        return self.price_paise / 100.0
+    def price_rupees(self) -> Decimal:
+        return (Decimal(self.price_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
 
 class CustomizationGroup(models.Model):
@@ -118,5 +120,5 @@ class CustomizationOption(models.Model):
         return self.name
 
     @property
-    def price_delta_rupees(self) -> float:
-        return self.price_delta_paise / 100.0
+    def price_delta_rupees(self) -> Decimal:
+        return (Decimal(self.price_delta_paise) / Decimal("100")).quantize(Decimal("0.01"))
