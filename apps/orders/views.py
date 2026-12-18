@@ -24,7 +24,6 @@ from apps.security.services import (
     verify_turnstile,
 )
 
-from .coupons import CouponError, calculate_order_totals
 from .forms import CheckoutForm
 from .models import Order, OrderItem
 
@@ -52,7 +51,6 @@ def _is_consistent_order(existing: Order, cleaned_data: dict) -> bool:
         and existing.customer_contact == cleaned_data["customer_contact"].strip()
         and existing.order_type == cleaned_data["order_type"]
         and existing.payment_method == cleaned_data["payment_method"]
-        and existing.coupon_code == (cleaned_data.get("coupon_code") or "").strip().upper()
     )
 
 
@@ -130,20 +128,8 @@ def checkout_view(request):
         messages.error(request, "Bot verification failed. Please try again.")
         return redirect("orders:checkout")
 
-    raw_coupon_submitted = (request.POST.get("coupon_code") or "").strip()
-    if raw_coupon_submitted:
-        try:
-            coupon_rl_ok, _ = check_rate_limit("coupon_attempt", client_ip or "anon", limit=15, window_seconds=300)
-        except RateLimitBackendError:
-            return HttpResponse("Security rate-limiting service unavailable.", status=503)
-        if not coupon_rl_ok:
-            log_security_event("checkout_coupon_rate_limited", severity=SecurityEvent.Severity.WARNING, request=request)
-            return HttpResponse("Too many coupon attempts. Please wait a few minutes.", status=429)
-
     form = CheckoutForm(request.POST)
     if not form.is_valid():
-        if raw_coupon_submitted and "coupon_code" in form.errors:
-            log_security_event("checkout_invalid_coupon", severity=SecurityEvent.Severity.INFO, request=request)
         if not cart["lines"]:
             messages.info(request, "Your shopping bag is empty.")
             return redirect("menu:list")
@@ -223,14 +209,6 @@ def checkout_view(request):
             # Require explicit staff confirmation for PAY_AT_CAFE orders before fulfilling
             initial_status = Order.Status.PENDING_PAYMENT
 
-            try:
-                totals = calculate_order_totals(
-                    fresh_cart["subtotal_paise"],
-                    form.cleaned_data.get("coupon_code", ""),
-                )
-            except CouponError as exc:
-                raise ValueError(str(exc))
-
             order = Order.objects.create(
                 order_code=_generate_order_code(),
                 tracking_token_hash=token_digest,
@@ -245,11 +223,9 @@ def checkout_view(request):
                 payment_method=payment_method,
                 special_instructions=form.cleaned_data["special_instructions"].strip(),
                 status=initial_status,
-                coupon_code=totals["coupon_code"],
-                discount_paise=totals["discount_paise"],
                 subtotal_paise=fresh_cart["subtotal_paise"],
-                tax_paise=totals["tax_paise"],
-                total_paise=totals["total_paise"],
+                tax_paise=fresh_cart["tax_paise"],
+                total_paise=fresh_cart["total_paise"],
             )
 
             for line in fresh_cart["lines"]:

@@ -47,8 +47,6 @@ class Order(models.Model):
     special_instructions = models.CharField(max_length=250, blank=True)
 
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.PENDING_PAYMENT, db_index=True)
-    coupon_code = models.CharField(max_length=24, blank=True, default="")
-    discount_paise = models.PositiveIntegerField(default=0)
     subtotal_paise = models.PositiveIntegerField()
     tax_paise = models.PositiveIntegerField()
     total_paise = models.PositiveIntegerField()
@@ -70,10 +68,6 @@ class Order(models.Model):
     @property
     def subtotal_rupees(self) -> Decimal:
         return (Decimal(self.subtotal_paise) / Decimal("100")).quantize(Decimal("0.01"))
-
-    @property
-    def discount_rupees(self) -> Decimal:
-        return (Decimal(self.discount_paise) / Decimal("100")).quantize(Decimal("0.01"))
 
     @property
     def tax_rupees(self) -> Decimal:
