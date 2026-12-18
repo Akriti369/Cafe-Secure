@@ -75,6 +75,9 @@
 
       <div class="receipt-totals">
         <p><span>Subtotal</span><span>₹{{ order.subtotal_rupees|floatformat:2 }}</span></p>
+        {% if order.discount_paise %}
+        <p><span>Discount ({{ order.coupon_code }})</span><span>-₹{{ order.discount_rupees|floatformat:2 }}</span></p>
+        {% endif %}
         <p><span>GST / Tax (5%)</span><span>₹{{ order.tax_rupees|floatformat:2 }}</span></p>
         <p class="receipt-grand"><strong>Amount Paid</strong><strong>₹{{ payment.amount_rupees|floatformat:2 }}</strong></p>
       </div>
